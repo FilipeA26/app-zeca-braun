@@ -1,0 +1,514 @@
+{
+ "url": "http://localhost:8081",
+ "at": "2026-10-29T02:57:19.715Z",
+ "allow": [
+  "font-count",
+  "palette-cream",
+  "many-h1",
+  "app-title-size"
+ ],
+ "viewports": [
+  {
+   "width": 390,
+   "height": 844,
+   "load": "load",
+   "screens": 1,
+   "filled": [
+    1
+   ],
+   "motion": {
+    "elements": 1,
+    "css": 1,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "page": {
+     "height": 844,
+     "screens": 1,
+     "words": 57,
+     "img": 0,
+     "video": 0,
+     "canvas": 0,
+     "svg": 15,
+     "sections": 0,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "Zeca Braun",
+     "words": 2,
+     "chars": 10,
+     "lines": 1,
+     "size": 44,
+     "vw": 11.3,
+     "font": "InstrumentSerif_400Regular",
+     "weight": 400,
+     "tracking": -0.03,
+     "leading": 1.27,
+     "top": 63,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "Zeca Braun",
+     "words": 2,
+     "lines": 1,
+     "size": 44,
+     "font": "InstrumentSerif_400Regular"
+    },
+    "headings": [
+     {
+      "text": "Zeca Braun",
+      "words": 2,
+      "chars": 10,
+      "lines": 1,
+      "size": 44,
+      "vw": 11.3,
+      "font": "InstrumentSerif_400Regular",
+      "weight": 400,
+      "tracking": -0.027,
+      "leading": 1.27,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.88,
+      "top": 63,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "Cidade Alta",
+      "words": 2,
+      "chars": 11,
+      "lines": 1,
+      "size": 30,
+      "vw": 7.7,
+      "font": "InstrumentSerif_400Regular",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.77,
+      "top": 201,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "Seu próximo horário",
+      "words": 3,
+      "chars": 19,
+      "lines": 1,
+      "size": 28,
+      "vw": 7.2,
+      "font": "InstrumentSerif_400Regular",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1.29,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.88,
+      "top": 451,
+      "tag": "h1",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 3,
+     "maxLines": 1,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": 3,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Manrope_400Regular",
+       "share": 0.57,
+       "mono": false
+      },
+      {
+       "family": "Manrope_500Medium",
+       "share": 0.27,
+       "mono": false
+      },
+      {
+       "family": "InstrumentSerif_400Regular",
+       "share": 0.12,
+       "mono": false
+      },
+      {
+       "family": "Manrope_700Bold",
+       "share": 0.04,
+       "mono": false
+      }
+     ],
+     "familyCount": 4,
+     "sizes": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      28,
+      30,
+      44
+     ],
+     "sizeCount": 8,
+     "notLoaded": [],
+     "body": {
+      "font": "Manrope_400Regular",
+      "size": 14,
+      "leading": 1.64,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 13.5
+     },
+     "measureChars": 43,
+     "max": {
+      "size": 44,
+      "vw": 11.3,
+      "font": "InstrumentSerif_400Regular",
+      "text": "Zeca Braun"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.21,
+     "smallText": 3
+    },
+    "eyebrows": [
+     {
+      "text": "Boa noite. Seja bem-vindo.",
+      "above": "Zeca Braun",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 14,
+      "top": 36
+     },
+     {
+      "text": "Rotas",
+      "above": "Seu próximo horário",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 14,
+      "top": 366
+     }
+    ],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#ffffff",
+     "bodyBgHsl": {
+      "h": 0,
+      "s": 0,
+      "l": 1
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#f2f2f2",
+       "top": 0,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 0.95
+       }
+      },
+      {
+       "color": "#14100d",
+       "top": 0,
+       "hsl": {
+        "h": 26,
+        "s": 0.21,
+        "l": 0.06
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#a3937f",
+       "share": 0.47
+      },
+      {
+       "color": "#f3ece2",
+       "share": 0.47
+      },
+      {
+       "color": "#14100d",
+       "share": 0.04
+      },
+      {
+       "color": "#e9a84c",
+       "share": 0.02
+      }
+     ],
+     "button": {
+      "bg": "#e9a84c",
+      "hsl": {
+       "h": 35,
+       "s": 0.78,
+       "l": 0.61
+      },
+      "fg": "#000000"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 1,
+     "inHero": 1,
+     "radius": 12,
+     "height": 56,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Agendar horário"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 2,
+     "hairlineSamples": [
+      "div.css-view-g5y9jx.r-borderBottomColor-x17ckw 342px",
+      "div.css-view-g5y9jx.r-bottom-1p0dtai 390px"
+     ],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 1,
+     "boxRadius": 14,
+     "squareMedia": 0,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [],
+    "nav": null,
+    "fontsLoaded": [
+     "instrumentserif_400regular",
+     "manrope_400regular",
+     "manrope_500medium",
+     "manrope_700bold"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "pageH": 844,
+    "margins": {
+     "left": 24,
+     "right": 24
+    },
+    "sections": [
+     {
+      "sel": "div.css-view-g5y9jx.r-WebkitOverflowScrolling-150rngu",
+      "tag": "div",
+      "top": 0,
+      "height": 764,
+      "words": 51,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Zeca Braun",
+       "size": 44,
+       "tag": "h1"
+      },
+      "left": 24,
+      "right": 24,
+      "textLeft": 24,
+      "textRight": 100,
+      "fullBleed": false,
+      "footer": true,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Zeca Braun",
+      "size": 44,
+      "top": 63,
+      "firstScreen": true
+     },
+     {
+      "text": "Seu próximo horário",
+      "size": 28,
+      "top": 451,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 24,
+      "n": 2
+     }
+    ],
+    "leftBlocks": 2,
+    "bodySize": 16,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "dark": false,
+    "ground": "#ffffff",
+    "sidebar": null,
+    "topbar": {
+     "h": 60
+    },
+    "canvas": {
+     "left": 17,
+     "right": 24
+    },
+    "hero": {
+     "text": "Zeca Braun",
+     "words": 2,
+     "chars": 10,
+     "lines": 1,
+     "size": 44,
+     "vw": 11.3,
+     "font": "InstrumentSerif_400Regular",
+     "weight": 400,
+     "tracking": -0.03,
+     "leading": 1.27,
+     "top": 63,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 1,
+     "firstScreen": 1,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 1,
+    "panels": {
+     "count": 1,
+     "radii": [
+      [
+       14,
+       1
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 0,
+     "hues": 0,
+     "samples": []
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 0,
+     "tabularShare": null,
+     "kpiMax": null
+    },
+    "rows": null,
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.22,
+     "tiny": 0,
+     "tinySamples": [],
+     "sizes": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      28,
+      30,
+      44
+     ]
+    },
+    "title": {
+     "text": "Zeca Braun",
+     "size": 44,
+     "top": 63
+    },
+    "colourShare": 0.061
+   },
+   "consoleErrors": []
+  }
+ ],
+ "findings": [],
+ "images": [
+  {
+   "viewport": "mobile",
+   "width": 390,
+   "fold": "C:\\Users\\yuzzi\\OneDrive\\Desktop\\Maestro Works\\Aplicativo da Barbearia\\docs\\capturas\\inspecao\\mobile-fold.jpg",
+   "pages": [
+    "C:\\Users\\yuzzi\\OneDrive\\Desktop\\Maestro Works\\Aplicativo da Barbearia\\docs\\capturas\\inspecao\\mobile-page-01.jpg"
+   ],
+   "film": []
+  }
+ ]
+}

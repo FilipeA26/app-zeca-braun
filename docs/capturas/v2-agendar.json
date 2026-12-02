@@ -1,0 +1,33 @@
+{
+  "services": {
+    "text": "Agendar\nEscolha serviço, data e horário.\nServiço\nCortes\nCorte social\n30 min\nR$ 40\nCorte degradê\n30 min\nR$ 40\nPezinho\n30 min\nR$ 10\nBarba e sobrancelha\nBarba\n30 min\nR$ 35\nFrisar barba\n30 min\nR$ 35\nSobrancelha\n30 min\nR$ 10\nCombos\nCorte e barba\n60 min\nR$ 75\nCorte, barba e sobrancelha\n60 min\nR$ 80\nCorte degradê e sobrancelha\n60 min\nR$ 50\nCorte social e sobrancelha\n60 min\nR$ 50\nCorte e pigmentação\n60 min\nR$ 70\nQuímica e cor\nPigmentação\n30 min\nR$ 30\nLuzes com corte\n120 min\nR$ 120\nNevou com corte\n120 min\nR$ 150\nReflexo com corte\n120 min\nR$ 150\nCuidados\nRelaxamento capilar\n60 min\nR$ 40\nHidratação\n30 min\nR$ 10\nEscolha um serviço para começar.\nConfirmar agendamento\nInício\nAgendar\nMeus horários\nUnidades",
+    "scrollWidth": 390
+  },
+  "calendar": {
+    "enabled": 3,
+    "labels": [
+      "quinta-feira, 1 de outubro, indisponível",
+      "sexta-feira, 2 de outubro, indisponível",
+      "sábado, 3 de outubro, indisponível",
+      "domingo, 4 de outubro, indisponível",
+      "segunda-feira, 5 de outubro, indisponível",
+      "terça-feira, 6 de outubro, indisponível"
+    ]
+  },
+  "target": "segunda-feira, 30 de novembro",
+  "picked": {
+    "selected": [
+      "Corte degradê, 30 minutos, R$ 40",
+      "Primeiro disponível",
+      "seg\n30, nov"
+    ],
+    "summary": [
+      "Início",
+      "Agendar",
+      "Meus horários",
+      "Unidades"
+    ],
+    "scrollWidth": 390
+  },
+  "errors": []
+}

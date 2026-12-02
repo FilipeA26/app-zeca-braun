@@ -1,0 +1,161 @@
+{
+  "rect": {
+    "x": 22,
+    "y": 167,
+    "width": 346,
+    "height": 432.5,
+    "canvases": 0
+  },
+  "frames": [
+    {
+      "i": 0,
+      "elapsedMs": -203
+    },
+    {
+      "i": 1,
+      "elapsedMs": 51
+    },
+    {
+      "i": 2,
+      "elapsedMs": 411
+    },
+    {
+      "i": 3,
+      "elapsedMs": 511
+    },
+    {
+      "i": 4,
+      "elapsedMs": 521
+    },
+    {
+      "i": 5,
+      "elapsedMs": 541
+    },
+    {
+      "i": 6,
+      "elapsedMs": 591
+    },
+    {
+      "i": 7,
+      "elapsedMs": 601
+    },
+    {
+      "i": 8,
+      "elapsedMs": 611
+    },
+    {
+      "i": 9,
+      "elapsedMs": 671
+    },
+    {
+      "i": 10,
+      "elapsedMs": 691
+    },
+    {
+      "i": 11,
+      "elapsedMs": 681
+    },
+    {
+      "i": 12,
+      "elapsedMs": 761
+    },
+    {
+      "i": 13,
+      "elapsedMs": 781
+    },
+    {
+      "i": 14,
+      "elapsedMs": 791
+    },
+    {
+      "i": 15,
+      "elapsedMs": 801
+    },
+    {
+      "i": 16,
+      "elapsedMs": 941
+    },
+    {
+      "i": 17,
+      "elapsedMs": 951
+    },
+    {
+      "i": 18,
+      "elapsedMs": 961
+    },
+    {
+      "i": 19,
+      "elapsedMs": 981
+    },
+    {
+      "i": 20,
+      "elapsedMs": 1021
+    },
+    {
+      "i": 21,
+      "elapsedMs": 1031
+    },
+    {
+      "i": 22,
+      "elapsedMs": 1061
+    },
+    {
+      "i": 23,
+      "elapsedMs": 1051
+    },
+    {
+      "i": 24,
+      "elapsedMs": 1101
+    }
+  ],
+  "middle": {
+    "i": 4,
+    "elapsedMs": 521,
+    "escolhidoVisualmente": true,
+    "motivo": "foto fora do retangulo, plano entortado, cor real sem tinta"
+  },
+  "opened": {
+    "background": true,
+    "transition": false,
+    "stored": "{\"uri\":\"/assets/?unstable_path=.%2Fassets%2Ffotos/interior-1.jpg\"}",
+    "text": "Boa noite.\nA\nB\nZeca Braun\nBarbershop em Teófilo Otoni\nCidade Alta\nFechado · abre qui às 08:00\nAgendar horário\nR. Marcelo Guedes, 93 - Lj A\nCidade Alta · Teófilo Otoni - MG\nRotas\nLigar\nSeu próximo horário\nSeu próximo cuidado começa aqui.\nInício\nAgendar\nMeus horários\nUnidades\nRecolher",
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": false
+  },
+  "tabs": [
+    {
+      "url": "/agendar",
+      "background": true,
+      "width": 390,
+      "scrollWidth": 390
+    },
+    {
+      "url": "/meus",
+      "background": true,
+      "width": 390,
+      "scrollWidth": 390
+    },
+    {
+      "url": "/unidades",
+      "background": true,
+      "width": 390,
+      "scrollWidth": 390
+    }
+  ],
+  "restored": {
+    "background": true,
+    "text": "Unidades\nUma unidade em Teófilo Otoni.\nCidade Alta\nFechado agora\nR. Marcelo Guedes, 93 - Lj A\nCidade Alta · Teófilo Otoni - MG\nCEP 39800-109\nSegunda a sexta · hoje\n08:00–19:00\nSábado\n08:00–16:00\nDomingo\nFechado\nComo chegar\nLigar\nWhatsApp\nMapa\nInício\nAgendar\nMeus horários\nUnidades\nRecolher"
+  },
+  "closed": {
+    "background": false,
+    "transition": false,
+    "stored": null
+  },
+  "reduced": {
+    "media": true,
+    "background": true,
+    "transition": false
+  },
+  "errors": []
+}

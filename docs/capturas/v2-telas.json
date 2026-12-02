@@ -1,0 +1,60 @@
+{
+  "v2-confirmado": {
+    "url": "/confirmado",
+    "scrollWidth": 390,
+    "visibleHeaders": [
+      "Horário confirmado"
+    ],
+    "text": "Horário confirmado\nTeste Ônix, seu horário está reservado.\nqui, 29 out às 08:00\nServiço\nCorte degradê · 30 min\nValor\nR$ 40\nProfissional\nPrimeiro disponível\nUnidade\nCidade Alta\nR. Marcelo Guedes, 93 - Lj A\nComo chegar\nVer meus horários\nVoltar ao início"
+  },
+  "v2-meus": {
+    "url": "/meus",
+    "scrollWidth": 390,
+    "visibleHeaders": [
+      "Meus horários",
+      "Seu celular",
+      "Próximos"
+    ],
+    "text": "Meus horários\nSeu celular\nUsamos o celular salvo neste aparelho para encontrar seus agendamentos.\nPróximos\nqui, 29 out\n08:00\nCorte degradê · R$ 40 · Cidade Alta\nConfirmado\nCancelar horário\nHistórico\nSeus horários anteriores aparecerão aqui.\nInício\nAgendar\nMeus horários\nUnidades"
+  },
+  "v2-unidades": {
+    "url": "/unidades",
+    "scrollWidth": 390,
+    "visibleHeaders": [
+      "Meus horários",
+      "Seu celular",
+      "Próximos"
+    ],
+    "text": "Meus horários\nSeu celular\nUsamos o celular salvo neste aparelho para encontrar seus agendamentos.\nPróximos\nqui, 29 out\n08:00\nCorte degradê · R$ 40 · Cidade Alta\nConfirmado\nCancelar horário\nHistórico\nSeus horários anteriores aparecerão aqui.\nUnidades\nUma unidade em Teófilo Otoni.\nCidade Alta\nFechado agora\nR. Marcelo Guedes, 93 - Lj A\nCidade Alta · Teófilo Otoni - MG\nCEP 39800-109\nSegunda a sexta · hoje\n08:00–19:00\nSábado\n08:00–16:00\nDomingo\nFechado\nComo chegar\nLigar\nWhatsApp\nMapa\nInício\nAgendar\nMeus horários\nUnidades"
+  },
+  "v2-palco-unidades": {
+    "url": "/unidades",
+    "scrollWidth": 390,
+    "visibleHeaders": [
+      "Unidades",
+      "Cidade Alta"
+    ],
+    "text": "Unidades\nUma unidade em Teófilo Otoni.\nCidade Alta\nFechado agora\nR. Marcelo Guedes, 93 - Lj A\nCidade Alta · Teófilo Otoni - MG\nCEP 39800-109\nSegunda a sexta · hoje\n08:00–19:00\nSábado\n08:00–16:00\nDomingo\nFechado\nComo chegar\nLigar\nWhatsApp\nMapa\nInício\nAgendar\nMeus horários\nUnidades\nRecolher"
+  },
+  "v2-palco-agendar": {
+    "url": "/agendar",
+    "scrollWidth": 390,
+    "visibleHeaders": [
+      "Agendar",
+      "Serviço",
+      "Cortes"
+    ],
+    "text": "Agendar\nEscolha serviço, data e horário.\nServiço\nCortes\nCorte social\n30 min\nR$ 40\nCorte degradê\n30 min\nR$ 40\nPezinho\n30 min\nR$ 10\nBarba e sobrancelha\nBarba\n30 min\nR$ 35\nFrisar barba\n30 min\nR$ 35\nSobrancelha\n30 min\nR$ 10\nCombos\nCorte e barba\n60 min\nR$ 75\nCorte, barba e sobrancelha\n60 min\nR$ 80\nCorte degradê e sobrancelha\n60 min\nR$ 50\nCorte social e sobrancelha\n60 min\nR$ 50\nCorte e pigmentação\n60 min\nR$ 70\nQuímica e cor\nPigmentação\n30 min\nR$ 30\nLuzes com corte\n120 min\nR$ 120\nNevou com corte\n120 min\nR$ 150\nReflexo com corte\n120 min\nR$ 150\nCuidados\nRelaxamento capilar\n60 min\nR$ 40\nHidratação\n30 mi"
+  },
+  "v2-palco-meus": {
+    "url": "/meus",
+    "scrollWidth": 390,
+    "visibleHeaders": [
+      "Meus horários",
+      "Seu celular",
+      "Próximos"
+    ],
+    "text": "Meus horários\nSeu celular\nUsamos o celular salvo neste aparelho para encontrar seus agendamentos.\nPróximos\nqui, 29 out\n08:00\nCorte degradê · R$ 40 · Cidade Alta\nConfirmado\nCancelar horário\nHistórico\nSeus horários anteriores aparecerão aqui.\nInício\nAgendar\nMeus horários\nUnidades\nRecolher"
+  },
+  "errors": []
+}

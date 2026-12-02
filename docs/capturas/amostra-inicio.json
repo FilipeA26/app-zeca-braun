@@ -1,0 +1,11 @@
+{
+  "width": 390,
+  "height": 844,
+  "scrollWidth": 390,
+  "text": "",
+  "fonts": "loaded",
+  "links": [],
+  "errors": [
+    "TypeError: Image.default.resolveAssetSource is not a function\n    at StageMesh (eval at <anonymous> (http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=app&unstable_transformProfile=hermes-stable:74666:16"
+  ]
+}

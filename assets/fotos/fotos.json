@@ -1,0 +1,50 @@
+[
+  {
+    "file": "interior-1.jpg",
+    "unitId": "cidade-alta",
+    "tema": "interior",
+    "autor": "Google Maps (autor nao registrado)",
+    "w": 900,
+    "h": 1600
+  },
+  {
+    "file": "fachada-1.jpg",
+    "unitId": "cidade-alta",
+    "tema": "fachada",
+    "autor": "Google Maps (autor nao registrado)",
+    "w": 1200,
+    "h": 1600
+  },
+  {
+    "file": "fachada-2.jpg",
+    "unitId": "cidade-alta",
+    "tema": "fachada",
+    "autor": "Google Maps (autor nao registrado)",
+    "w": 1200,
+    "h": 1600
+  },
+  {
+    "file": "cadeira-1.jpg",
+    "unitId": "cidade-alta",
+    "tema": "cadeira",
+    "autor": "Google Maps (autor nao registrado)",
+    "w": 1200,
+    "h": 1600
+  },
+  {
+    "file": "corte-1.jpg",
+    "unitId": "cidade-alta",
+    "tema": "corte",
+    "autor": "Google Maps (autor nao registrado)",
+    "w": 1200,
+    "h": 1600
+  },
+  {
+    "file": "produtos-1.jpg",
+    "unitId": "cidade-alta",
+    "tema": "produtos",
+    "autor": "Google Maps (autor nao registrado)",
+    "w": 1200,
+    "h": 1600
+  }
+]

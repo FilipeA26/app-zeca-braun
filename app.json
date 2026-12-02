@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Zeca Braun",
+    "slug": "zeca-braun",
+    "scheme": "zecabraun",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0C0B0E",
+    "android": {
+      "package": "com.zecabraun.app"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0C0B0E"
+        }
+      ],
+      "expo-font",
+      "expo-asset"
+    ],
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}

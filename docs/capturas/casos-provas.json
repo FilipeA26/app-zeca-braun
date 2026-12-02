@@ -1,0 +1,185 @@
+{
+  "checks": [
+    {
+      "label": "inicio-aberto status",
+      "pass": true
+    },
+    {
+      "label": "inicio-aberto sem excecoes",
+      "pass": true
+    },
+    {
+      "label": "inicio-sabado-fechado status",
+      "pass": true
+    },
+    {
+      "label": "inicio-sabado-fechado sem excecoes",
+      "pass": true
+    },
+    {
+      "label": "inicio-domingo status",
+      "pass": true
+    },
+    {
+      "label": "inicio-domingo sem excecoes",
+      "pass": true
+    },
+    {
+      "label": "Domingo desabilitado",
+      "pass": true
+    },
+    {
+      "label": "Sabado na tira",
+      "pass": true
+    },
+    {
+      "label": "Servico 60min termina ate 16h no sabado",
+      "pass": true
+    },
+    {
+      "label": "Movimento reduzido mantem secoes visiveis sem deslocamento",
+      "pass": true
+    },
+    {
+      "label": "Toques da tela Agendar com pelo menos 48dp",
+      "pass": true
+    },
+    {
+      "label": "Rotas usa coordenadas reais",
+      "pass": true
+    },
+    {
+      "label": "WhatsApp usa telefone real",
+      "pass": true
+    }
+  ],
+  "days": [
+    {
+      "label": "qui\n29, out",
+      "disabled": null
+    },
+    {
+      "label": "sex\n30, out",
+      "disabled": null
+    },
+    {
+      "label": "sab\n31, out",
+      "disabled": null
+    },
+    {
+      "label": "dom\n1, Fechado",
+      "disabled": "true"
+    },
+    {
+      "label": "seg\n2, nov",
+      "disabled": null
+    },
+    {
+      "label": "ter\n3, nov",
+      "disabled": null
+    },
+    {
+      "label": "qua\n4, nov",
+      "disabled": null
+    },
+    {
+      "label": "qui\n5, nov",
+      "disabled": null
+    },
+    {
+      "label": "sex\n6, nov",
+      "disabled": null
+    },
+    {
+      "label": "sab\n7, nov",
+      "disabled": null
+    },
+    {
+      "label": "dom\n8, Fechado",
+      "disabled": "true"
+    },
+    {
+      "label": "seg\n9, nov",
+      "disabled": null
+    },
+    {
+      "label": "ter\n10, nov",
+      "disabled": null
+    },
+    {
+      "label": "qua\n11, nov",
+      "disabled": null
+    },
+    {
+      "label": "qui\n12, nov",
+      "disabled": null
+    },
+    {
+      "label": "sex\n13, nov",
+      "disabled": null
+    },
+    {
+      "label": "sab\n14, nov",
+      "disabled": null
+    },
+    {
+      "label": "dom\n15, Fechado",
+      "disabled": "true"
+    },
+    {
+      "label": "seg\n16, nov",
+      "disabled": null
+    },
+    {
+      "label": "ter\n17, nov",
+      "disabled": null
+    },
+    {
+      "label": "qua\n18, nov",
+      "disabled": null
+    }
+  ],
+  "slotLabels": [
+    "08:00",
+    "08:30",
+    "09:00",
+    "09:30",
+    "10:00",
+    "10:30",
+    "11:00",
+    "11:30",
+    "12:00",
+    "12:30",
+    "13:00",
+    "13:30",
+    "14:00",
+    "14:30",
+    "15:00"
+  ],
+  "reduced": {
+    "matches": true,
+    "sections": [
+      {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      },
+      {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      },
+      {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      },
+      {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      }
+    ]
+  },
+  "links": [
+    "https://www.google.com/maps/dir/?api=1&destination=-17.8610144,-41.5130459",
+    "https://wa.me/5533999315092"
+  ],
+  "errors": []
+}

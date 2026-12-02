@@ -1,0 +1,46 @@
+{
+  "width": 390,
+  "height": 844,
+  "scrollWidth": 390,
+  "text": "Boa noite.\nA\nB\nZeca Braun\nBarbershop · Cidade Alta\nFechado · abre qui às 08:00\nR. Marcelo Guedes, 93 - Lj A\nCidade Alta · Teófilo Otoni - MG\nRotas\nLigar\nAgendar horário\nSeu próximo horário\nSeu próximo cuidado começa aqui.\nInício\nAgendar\nMeus horários\nUnidades",
+  "fonts": "loaded",
+  "images": [
+    {
+      "src": "http://localhost:8081/assets/?unstable_path=.%2Fassets%2Ffotos/interior-1.jpg",
+      "loaded": true,
+      "width": 900,
+      "height": 1600
+    }
+  ],
+  "buttons": [
+    {
+      "label": "Ampliar foto de Cidade Alta",
+      "rect": {
+        "width": 390,
+        "height": 764
+      }
+    },
+    {
+      "label": "Ver variante A",
+      "rect": {
+        "width": 48,
+        "height": 48
+      }
+    },
+    {
+      "label": "Ver variante B",
+      "rect": {
+        "width": 48,
+        "height": 48
+      }
+    },
+    {
+      "label": "Agendar horário",
+      "rect": {
+        "width": 342,
+        "height": 56
+      }
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,156 @@
+{
+  "checks": [
+    {
+      "label": "Status de abertura completo",
+      "pass": true
+    },
+    {
+      "label": "Aba /agendar",
+      "pass": true
+    },
+    {
+      "label": "Confirmar desabilitado sem selecao",
+      "pass": true
+    },
+    {
+      "label": "Controle encontrado: Corte, 30 min · Consultar",
+      "pass": true
+    },
+    {
+      "label": "Controle encontrado: 08:00",
+      "pass": true
+    },
+    {
+      "label": "Campo Nome",
+      "pass": true
+    },
+    {
+      "label": "Campo Celular com DDD",
+      "pass": true
+    },
+    {
+      "label": "Formulario visivel sem sobreposicao",
+      "pass": true
+    },
+    {
+      "label": "Servico profissional data e horario selecionados",
+      "pass": true
+    },
+    {
+      "label": "Aba /unidades",
+      "pass": true
+    },
+    {
+      "label": "Aba /agendar",
+      "pass": true
+    },
+    {
+      "label": "Nome com acentos preservado entre abas",
+      "pass": true
+    },
+    {
+      "label": "Servico profissional data horario e dados preservados",
+      "pass": true
+    },
+    {
+      "label": "Mascara de celular",
+      "pass": true
+    },
+    {
+      "label": "Controle encontrado: Confirmar agendamento",
+      "pass": true
+    },
+    {
+      "label": "Nome correto no resumo",
+      "pass": true
+    },
+    {
+      "label": "Hora no resumo",
+      "pass": true
+    },
+    {
+      "label": "Controle encontrado: Voltar ao início",
+      "pass": true
+    },
+    {
+      "label": "Data e hora visiveis na Inicio",
+      "pass": true
+    },
+    {
+      "label": "Aba /meus",
+      "pass": true
+    },
+    {
+      "label": "Controle encontrado: Cancelar horário",
+      "pass": true
+    },
+    {
+      "label": "Cancelamento pede confirmacao",
+      "pass": true
+    },
+    {
+      "label": "Controle encontrado: Manter horário",
+      "pass": true
+    },
+    {
+      "label": "Controle encontrado: Cancelar horário",
+      "pass": true
+    },
+    {
+      "label": "Controle encontrado: Sim, cancelar horário",
+      "pass": true
+    },
+    {
+      "label": "Aba /agendar",
+      "pass": true
+    },
+    {
+      "label": "Controle encontrado: Corte, 30 min · Consultar",
+      "pass": true
+    },
+    {
+      "label": "Slot liberado",
+      "pass": true
+    },
+    {
+      "label": "Slot disponivel apos cancelar",
+      "pass": true
+    },
+    {
+      "label": "Viewport exato e sem overflow horizontal",
+      "pass": true
+    },
+    {
+      "label": "Sem erros JS no fluxo",
+      "pass": true
+    }
+  ],
+  "layout": {
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390
+  },
+  "errors": [],
+  "consoleErrors": [],
+  "confirmedText": "Horário confirmado\nTeste Ônix Ácentos, seu horário está reservado.\nqui, 29 out às 08:00\nCorte · 30 min\nValor: Consultar\nPrimeiro disponível\nCidade Alta\nR. Marcelo Guedes, 93 - Lj A\nCidade Alta · Teófilo Otoni - MG\nComo chegar\nVer meus horários\nVoltar ao início",
+  "before": {
+    "name": "Teste Ônix Ácentos",
+    "phone": "(33) 99999-0000",
+    "selected": [
+      "Corte, 30 min · Consultar",
+      "Primeiro disponível",
+      "qui\n29, out",
+      "08:00"
+    ]
+  },
+  "after": {
+    "name": "Teste Ônix Ácentos",
+    "phone": "(33) 99999-0000",
+    "selected": [
+      "Corte, 30 min · Consultar",
+      "Primeiro disponível",
+      "qui\n29, out",
+      "08:00"
+    ]
+  }
+}
