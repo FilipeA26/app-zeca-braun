@@ -1,14 +1,17 @@
 {
   "expo": {
     "name": "Zeca Braun",
-    "slug": "zeca-braun",
+    "slug": "nyxys",
     "scheme": "zecabraun",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0C0B0E",
     "android": {
-      "package": "com.zecabraun.app"
+      "package": "com.zecabraun.app",
+      "runtimeVersion": {
+        "policy": "appVersion"
+      }
     },
     "plugins": [
       "expo-router",
@@ -23,6 +26,26 @@
     ],
     "web": {
       "bundler": "metro"
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "3c195963-1617-4e08-80bf-4cdc62ffae87"
+      }
+    },
+    "owner": "nyxys",
+    "updates": {
+      "url": "https://u.expo.dev/3c195963-1617-4e08-80bf-4cdc62ffae87",
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      },
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
+    "ios": {}
   }
 }
