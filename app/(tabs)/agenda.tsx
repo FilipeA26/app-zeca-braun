@@ -7,8 +7,8 @@ import { api, errorMessage } from '@/src/lib/api';
 import type { Appointment } from '@/src/lib/types';
 import { calendarUrl, directionsUrl, whatsappUrl } from '@/src/lib/links';
 import { localDateKey } from '@/src/lib/slots';
-import { useBooking } from '@/src/components/BookingContext';
-import { useBusiness } from '@/src/components/BusinessContext';
+import { Segmented } from '@/src/components/Segmented';
+import { reviewedAppointments } from '@/src/lib/reviews';
 import { useAuth } from '@/src/components/AuthContext';
 import { Page, Section, Button, Notice, Tap, ui, c, appointmentLabel, appointmentNames, dateLabel, timeLabel, priceLabel, openUrl } from '@/src/components/ui';
 import { theme } from '@/src/theme';
@@ -16,9 +16,15 @@ import { theme } from '@/src/theme';
 const STATUS: Record<Appointment['status'], string> = { confirmed: 'Confirmado', cancelled: 'Cancelado', done: 'Realizado', no_show: 'Não compareceu' };
 
 export default function Agenda() {
-  const { update, setUnit } = useBooking();
-  const { slug, setSlug } = useBusiness();
+  const { session } = useAuth();
+  return <CustomerAgenda key={session?.user.id ?? 'guest'} />;
+}
+
+function CustomerAgenda() {
   const { session, ready } = useAuth();
+  const [tab, setTab] = useState<'next' | 'past'>('next');
+  const [reviews, setReviews] = useState<Set<string>>();
+  const [reviewsError, setReviewsError] = useState(false);
   const [items, setItems] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -29,7 +35,11 @@ export default function Agenda() {
   useFocusEffect(useCallback(() => {
     let active = true;
     setError('');
-    if (!session) { setItems([]); return; }
+    setReviews(undefined);
+    setReviewsError(false);
+    if (!session) { setItems([]); setLoading(false); return; }
+    reviewedAppointments(session.user.id).then(result => { if (active) setReviews(result); })
+      .catch(() => { if (active) setReviewsError(true); });
     setLoading(true);
     api.mine()
       .then(a => { if (active) setItems(a); })
@@ -49,12 +59,9 @@ export default function Agenda() {
     } catch (e) { setError(errorMessage(e)); } finally { setCancelling(false); }
   }
 
-  /** Mesmo estabelecimento: abre o agendamento com os mesmos serviços. Outro: abre a página dele. */
   function rebook(a: Appointment, reschedule: boolean) {
-    if (a.businessSlug && a.businessSlug !== slug) { setSlug(a.businessSlug); router.navigate('/'); return; }
-    setUnit(a.unitId);
-    update({ serviceIds: a.serviceIds ?? [a.serviceId], barberId: a.barberId, startsAt: '', dateKey: localDateKey(new Date()), rescheduleId: reschedule ? a.id : null });
-    router.push('/agendar');
+    if (!a.businessSlug) return;
+    router.push({ pathname: '/agendar', params: { negocio: a.businessSlug, anterior: a.id, remarcar: reschedule ? '1' : '' } });
   }
 
   const now = Date.now();
@@ -75,35 +82,44 @@ export default function Agenda() {
       <View style={s.statusRow}><View style={[s.dot, { backgroundColor: a.status === 'cancelled' || a.status === 'no_show' ? c.danger : upcoming ? c.violet : c.muted }]} /><Text style={s.status}>{STATUS[a.status]}</Text></View>
       {upcoming
         ? <View style={s.links}>
-            <Link label="Remarcar" onPress={() => rebook(a, true)} />
+            {!!a.businessSlug && <Link label="Remarcar" onPress={() => rebook(a, true)} />}
             {!!a.contactPhone && <Link label="Falar com o local" onPress={() => openUrl(whatsappUrl(a.contactPhone!, `Olá! Sobre meu horário de ${appointmentLabel(a.startsAt)} (${names}).`))} />}
             {!!place.address && <Link label="Rotas" onPress={() => openUrl(directionsUrl(place, a.businessName))} />}
             <Link label="Salvar na agenda" onPress={() => openUrl(calendarUrl({ title: `${a.businessName ?? ''} · ${names}`, startsAt: a.startsAt, endsAt: a.endsAt, location: [a.unitAddress, a.unitCity].filter(Boolean).join(', ') }))} />
             <Link label="Cancelar" danger onPress={() => setTarget(a)} />
           </View>
-        : <View style={s.links}><Link label="Agendar de novo" onPress={() => rebook(a, false)} /></View>}
+        : <View style={s.links}>
+          {!!a.businessSlug && <Link label="Agendar de novo" onPress={() => rebook(a, false)} />}
+          {a.status === 'confirmed' && Date.parse(a.endsAt) < now && reviews && !reviews.has(a.id)
+            && <Link label="Avaliar" onPress={() => router.push({ pathname: '/avaliar', params: { appointment: a.id } })} />}
+        </View>}
     </Reveal>;
   };
 
-  if (ready && !session) return <Page title="Agenda" subtitle="Seus horários em qualquer estabelecimento, num lugar só.">
+  if (ready && !session) return <Page title="Agendamentos" subtitle="Seus horários em qualquer estabelecimento, num lugar só.">
     <Section index={1} title="Entre para ver seus horários">
       <Text style={ui.text}>Com a conta, seus agendamentos ficam salvos mesmo se você trocar de celular.</Text>
       <View style={{ marginTop: 20, gap: 12 }}>
         <Button label="Entrar ou criar conta" onPress={() => router.push('/entrar')} />
-        <Button label="Ver horários livres" secondary onPress={() => router.push('/agendar')} />
+        <Button label="Ver horários livres" secondary onPress={() => router.navigate('/buscar')} />
       </View>
     </Section>
   </Page>;
 
-  return <Page title="Agenda">
+  return <Page title="Agendamentos">
     {!!error && <><Notice text={error} /><Button label="Tentar novamente" onPress={() => setReload(v => v + 1)} secondary /></>}
     {loading && !items.length && <ActivityIndicator accessibilityLabel="Buscando seus horários" color={c.violet} style={{ marginTop: 24 }} />}
-    {!error && (!loading || items.length > 0) && <>
-      <Section index={1} title="Próximos">{next.length ? next.map(row) : <>
+    {ready && (!loading || items.length > 0) && <>
+      <Segmented variant="pill" value={tab} onChange={setTab} style={{ alignSelf: 'flex-start', marginBottom: 16 }}
+        items={[{ id: 'next', label: `Próximos (${next.length})` }, { id: 'past', label: `Passados (${past.length})` }]} />
+      {tab === 'next' ? next.length ? next.map(row) : <>
         <Text style={ui.detail}>Nenhum horário marcado.</Text>
-        <View style={{ marginTop: 16 }}><Button label="Agendar horário" onPress={() => router.push('/agendar')} /></View>
-      </>}</Section>
-      <Section index={2} title="Histórico">{past.length ? past.map(row) : <Text style={ui.detail}>Seus horários anteriores aparecem aqui.</Text>}</Section>
+        <View style={{ marginTop: 16 }}><Button label="Buscar estabelecimentos" onPress={() => router.navigate('/buscar')} /></View>
+      </> : past.length ? past.map(row) : <Text style={ui.detail}>Seus horários anteriores aparecem aqui.</Text>}
+      {tab === 'past' && reviewsError && <>
+        <Notice text="Não foi possível consultar suas avaliações." />
+        <Button secondary label="Tentar consultar avaliações novamente" onPress={() => setReload(v => v + 1)} />
+      </>}
     </>}
 
     <Modal visible={!!target} transparent animationType="fade" statusBarTranslucent onRequestClose={() => { if (!cancelling) setTarget(null); }}>

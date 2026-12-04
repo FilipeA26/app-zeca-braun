@@ -74,14 +74,14 @@ export function Tap({ style, children, scaleTo = 0.97, disabled, ...rest }: Omit
 }
 
 // ── Estrutura de tela ──────────────────────────────────────────────────────
-export function Page({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: ReactNode; footer?: ReactNode }) {
+export function Page({ title, subtitle, children, footer }: { title?: string; subtitle?: string; children: ReactNode; footer?: ReactNode }) {
   const scene = useStageScene();
   return <SafeAreaView style={[ui.safe, scene]} edges={['top']}>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={ui.page} showsVerticalScrollIndicator={false}>
-      <Reveal index={0}>
-        <Text accessibilityRole="header" style={ui.title}>{title}</Text>
+      {(title || subtitle) && <Reveal index={0}>
+        {!!title && <Text accessibilityRole="header" style={ui.title}>{title}</Text>}
         {!!subtitle && <Text style={ui.subtitle}>{subtitle}</Text>}
-      </Reveal>
+      </Reveal>}
       {children}
     </ScrollView>
     {footer}
@@ -171,11 +171,11 @@ export function LiveDot({ on }: { on: boolean }) {
 }
 
 /** Foto da pessoa ou a inicial em serifa. */
-export function Avatar({ name, photo, size = 56, selected = false }: { name: string; photo?: string; size?: number; selected?: boolean }) {
+export function Avatar({ name, photo, initials, size = 56, selected = false }: { name: string; photo?: string; initials?: string; size?: number; selected?: boolean }) {
   return <View style={[{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: selected ? c.violet : c.surfaceHi, alignItems: 'center', justifyContent: 'center', borderWidth: selected ? 2 : StyleSheet.hairlineWidth, borderColor: selected ? c.violet : c.lineStrong }, selected && ui.halo]}>
     {photo
       ? <Image source={{ uri: photo }} accessibilityIgnoresInvertColors style={{ width: '100%', height: '100%' }} />
-      : <Text style={{ fontFamily: theme.fonts.display, fontSize: size * 0.46, color: selected ? c.bg : c.text }}>{name.trim()[0]?.toUpperCase() ?? '?'}</Text>}
+      : <Text style={{ fontFamily: theme.fonts.display, fontSize: size * 0.46, color: selected ? c.bg : c.text }}>{initials || (name.trim()[0]?.toUpperCase() ?? '?')}</Text>}
   </View>;
 }
 

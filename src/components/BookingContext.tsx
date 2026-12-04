@@ -1,4 +1,4 @@
-﻿import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+﻿import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useBusiness } from '@/src/components/BusinessContext';
 import { bundleServices, localDateKey } from '@/src/lib/slots';
@@ -37,13 +37,15 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   const slug = business.slug;
   const fresh = (unitId: string): Draft => ({ unitId, serviceIds: [], barberId: null, dateKey: localDateKey(new Date()), startsAt: '', rescheduleId: null });
   const [draft, setDraft] = useState<Draft>(() => fresh(units[0]?.id ?? ''));
+  const unitChange = useRef(0);
   const [last, setLast] = useState<Appointment | null>(null);
 
   useEffect(() => {
     let alive = true;
+    const version = unitChange.current;
     setDraft(fresh(units[0]?.id ?? ''));
     AsyncStorage.getItem(unitKey(slug))
-      .then(saved => { if (alive && saved && units.some(u => u.id === saved)) setDraft(d => ({ ...d, unitId: saved })); })
+      .then(saved => { if (alive && version === unitChange.current && saved && units.some(u => u.id === saved)) setDraft(d => ({ ...d, unitId: saved })); })
       .catch(() => {});
     return () => { alive = false; };
   }, [slug]);
@@ -60,6 +62,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
     serviceIds: d.serviceIds.includes(id) ? d.serviceIds.filter(x => x !== id) : [...d.serviceIds, id],
   }));
   const setUnit = (unitId: string) => {
+    unitChange.current += 1;
     setDraft(d => ({ ...d, unitId, barberId: null, startsAt: '' }));
     AsyncStorage.setItem(unitKey(slug), unitId).catch(() => {});
   };

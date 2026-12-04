@@ -22,7 +22,7 @@ export default function Contact() {
   }, []);
 
   const phone = business.phone || business.whatsapp;
-  const message = `Olá! Encontrei ${business.name} no Hora Marcada e gostaria de tirar uma dúvida.`;
+  const message = `Olá! Encontrei ${business.name} no app BarberShop e gostaria de tirar uma dúvida.`;
 
   return <Page title="Contato" subtitle={business.name}>
     <Tap accessibilityRole="button" accessibilityLabel="Voltar" onPress={() => router.canGoBack() ? router.back() : router.replace('/')}

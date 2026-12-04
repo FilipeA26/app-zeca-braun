@@ -12,6 +12,7 @@ import type { Segment } from '@/src/lib/types';
 type Fields = Omit<Parameters<typeof api.createBusiness>[0], 'segment'>;
 const initial: Fields = { name: '', phone: '', unitName: '', address: '', district: '', city: '' };
 const segments = Object.keys(SEGMENT_LABEL) as Segment[];
+const alreadyOwnerMessage = 'Sua conta já tem um negócio cadastrado';
 
 export default function NewBusiness() {
   const auth = useAuth();
@@ -22,11 +23,28 @@ export default function NewBusiness() {
   const [error, setError] = useState('');
   const lock = useRef(false);
   const [created, setCreated] = useState<Awaited<ReturnType<typeof api.createBusiness>> | null>(null);
+  const [alreadyOwner, setAlreadyOwner] = useState(false);
+  const owner = auth.memberships.find(member => member.role === 'dono');
 
   if (!auth.ready) return <View style={[ui.safe, { justifyContent: 'center' }]}>
     <ActivityIndicator color={c.violet} accessibilityLabel="Carregando conta" />
   </View>;
   if (!auth.session) return <Redirect href={{ pathname: '/entrar', params: { depois: 'novo-negocio' } }} />;
+
+  const back = () => router.canGoBack() ? router.back() : router.replace('/perfil');
+
+  if (owner || alreadyOwner) return <Page title="Meu negócio" subtitle={owner?.businessName}>
+    <View style={{ marginTop: 24, gap: 12 }}>
+      <Text accessibilityLiveRegion="polite" style={ui.text}>{alreadyOwnerMessage}</Text>
+      {owner
+        ? <Button label="Abrir meu painel" onPress={() => router.replace({ pathname: '/painel', params: { negocio: owner.businessId } })} />
+        : <Button label="Atualizar acesso ao painel" disabled={busy} onPress={() => {
+            setBusy(true);
+            void auth.refresh().finally(() => setBusy(false)).catch(() => {});
+          }} />}
+      <Button secondary label="Voltar" onPress={back} />
+    </View>
+  </Page>;
 
   async function submit() {
     if (lock.current) return;
@@ -58,7 +76,12 @@ export default function NewBusiness() {
       router.replace({ pathname: '/painel', params: { negocio: business.id, boasVindas: '1' } });
     } catch (e) {
       haptic.warning();
-      setError(business ? 'Seu negócio foi cadastrado. Tente abrir o painel novamente.' : errorMessage(e));
+      if (!business && e instanceof Error && e.message.includes('ALREADY_OWNER')) {
+        setAlreadyOwner(true);
+        await auth.refresh().catch(() => {});
+      } else {
+        setError(business ? 'Seu negócio foi cadastrado. Tente abrir o painel novamente.' : errorMessage(e));
+      }
     } finally {
       lock.current = false;
       setBusy(false);
@@ -82,7 +105,7 @@ export default function NewBusiness() {
   return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <Page title="Novo negócio" subtitle="Cadastre seu estabelecimento para receber agendamentos.">
       <Tap accessibilityRole="button" accessibilityLabel="Voltar" accessibilityState={{ disabled: busy }} disabled={busy}
-        onPress={() => router.canGoBack() ? router.back() : router.replace('/')}
+        onPress={back}
         style={{ minHeight: 48, alignSelf: 'flex-start', flexDirection: 'row', gap: 8, alignItems: 'center' }}>
         <ArrowLeft size={18} color={c.text} /><Text style={ui.rowTitle}>Voltar</Text>
       </Tap>

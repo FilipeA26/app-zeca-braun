@@ -1,31 +1,53 @@
 {
   "expo": {
-    "name": "Zeca Braun",
+    "name": "BarberShop",
+    "icon": "./assets/marca/app/icon.png",
     "slug": "nyxys",
-    "scheme": "zecabraun",
-    "version": "1.0.0",
+    "scheme": [
+      "barbershop",
+      "zecabraun"
+    ],
+    "version": "1.0.1",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0C0B0E",
     "android": {
-      "package": "com.zecabraun.app",
+      "package": "com.nyxys.barbershop",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/marca/app/android-icon-foreground.png",
+        "backgroundImage": "./assets/marca/app/android-icon-background.png",
+        "monochromeImage": "./assets/marca/app/android-icon-monochrome.png"
+      },
       "runtimeVersion": {
         "policy": "appVersion"
-      }
+      },
+      "versionCode": 3
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0C0B0E"
+          "backgroundColor": "#0C0B0E",
+          "image": "./assets/marca/app/splash-icon.png",
+          "imageWidth": 160
         }
       ],
       "expo-font",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O app usa suas fotos para trocar a foto e a logo do seu negócio.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "web": {
-      "bundler": "metro"
+      "bundler": "metro",
+      "favicon": "./assets/marca/app/favicon.png",
+      "name": "BarberShop"
     },
     "extra": {
       "router": {

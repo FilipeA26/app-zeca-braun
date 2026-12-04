@@ -19,16 +19,24 @@ const toBusiness = (b: Row): Business => ({
   id: b.id, slug: b.slug, name: b.name, segment: b.segment as Segment, about: b.about ?? undefined, logo: b.logo_url ?? undefined,
   phone: b.phone ?? undefined, whatsapp: b.whatsapp ?? undefined, instagram: b.instagram ?? undefined, email: b.email ?? undefined,
 });
+function serviceNames(value: unknown): string | undefined {
+  if (Array.isArray(value)) return value.join(' + ');
+  if (typeof value !== 'string') return undefined;
+  if (!value.startsWith('{') || !value.endsWith('}')) return value;
+  const names = Array.from(value.slice(1, -1).matchAll(/"((?:[^"\\]|\\.)*)"|([^,]+)/g));
+  return names.map(match => (match[1] ?? match[2]).replace(/\\(.)/g, '$1')).join(' + ');
+}
+
 const toAppointment = (a: Row): Appointment => ({
   id: a.id, businessId: a.business_id, unitId: a.unit_id, barberId: a.staff_id, serviceId: a.service_ids?.[0], serviceIds: a.service_ids,
-  serviceNames: a.service_names, durationMin: a.duration_min, price: a.price === null ? null : Number(a.price),
-  startsAt: a.starts_at, endsAt: a.ends_at, status: a.status, customerName: a.customer_name, customerPhone: a.customer_phone, createdAt: a.created_at,
+  serviceNames: serviceNames(a.service_names), durationMin: a.duration_min, price: a.price === null ? null : Number(a.price),
+  startsAt: a.starts_at, endsAt: a.ends_at, arrivedAt: a.arrived_at ?? undefined, status: a.status, customerName: a.customer_name, customerPhone: a.customer_phone, customerId: a.customer_id ?? undefined, createdAt: a.created_at,
   businessName: a.businesses?.name, businessSlug: a.businesses?.slug, unitName: a.units?.name, unitAddress: a.units?.address, barberName: a.staff?.name,
   unitDistrict: a.units?.district, unitCity: a.units?.city, unitLat: a.units?.lat ?? undefined, unitLng: a.units?.lng ?? undefined,
   contactPhone: a.businesses?.whatsapp ?? a.units?.phone ?? undefined,
 });
 /** O RPC devolve camelCase (appointment_json). */
-const fromJson = (a: Row): Appointment => ({ ...a, price: a.price === null || a.price === undefined ? null : Number(a.price) } as Appointment);
+const fromJson = (a: Row): Appointment => ({ ...a, serviceNames: serviceNames(a.serviceNames), price: a.price === null || a.price === undefined ? null : Number(a.price) } as Appointment);
 
 function fail(error: { message: string } | null): asserts error is null {
   if (error) throw new Error(error.message);
@@ -38,6 +46,7 @@ function fail(error: { message: string } | null): asserts error is null {
 export function errorMessage(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e);
   const known: Record<string, string> = {
+    STOCK_INSUFFICIENT: 'A quantidade supera o estoque atual. Atualize os dados e tente novamente.',
     SLOT_TAKEN: 'Esse horário acabou de ser reservado. Escolha outro.',
     INVALID_TIME: 'Esse horário não está mais disponível. Escolha outro.',
     CLOSED: 'O estabelecimento está fechado nesse dia.',
@@ -63,10 +72,25 @@ export const fullPhone = (digits: string) => { const d = digits.replace(/\D/g, '
 export const loginEmail = (digits: string) => `${fullPhone(digits)}@tel.horamarcada.app`;
 
 export const api = {
-  async listBusinesses(): Promise<(Business & { city?: string })[]> {
-    const { data, error } = await supabase.from('businesses').select('*, units(city)').eq('published', true).order('name');
+  async listBusinesses() {
+    const { data, error } = await supabase.from('businesses')
+      .select('*, units(*), plans(active)').eq('published', true).order('name');
     fail(error);
-    return (data ?? []).map(b => ({ ...toBusiness(b), city: b.units?.[0]?.city }));
+    const ids = (data ?? []).map(b => b.id);
+    const ratings = await api.businessRatings(ids);
+    return (data ?? []).map(b => ({
+      ...toBusiness(b),
+      units: (b.units ?? []).filter((u: Row) => u.active).sort((a: Row, b: Row) => a.position - b.position).map(toUnit) as Unit[],
+      hasPlan: (b.plans ?? []).some((p: { active: boolean }) => p.active),
+      rating: ratings.get(b.id),
+    }));
+  },
+
+  async businessRatings(ids: string[]) {
+    if (!ids.length) return new Map<string, { rating: number; reviews: number }>();
+    const { data, error } = await supabase.from('business_ratings').select('business_id, rating, reviews').in('business_id', ids);
+    fail(error);
+    return new Map((data ?? []).map(r => [r.business_id as string, { rating: Number(r.rating), reviews: Number(r.reviews) }]));
   },
 
   async loadBusiness(slug: string): Promise<BusinessData> {
@@ -109,6 +133,13 @@ export const api = {
   async cancel(id: string) { const { error } = await supabase.rpc('cancel_appointment', { p_id: id }); fail(error); },
   async setStatus(id: string, status: Exclude<AppointmentStatus, 'cancelled'>) { const { error } = await supabase.rpc('set_appointment_status', { p_id: id, p_status: status }); fail(error); },
 
+  async managedAppointment(businessId: string, id: string) {
+    const { data, error } = await supabase.from('appointments').select('*, units(name, address), staff(name)')
+      .eq('business_id', businessId).eq('id', id).maybeSingle();
+    fail(error);
+    return data ? toAppointment(data) : undefined;
+  },
+
   /** Agenda do estabelecimento (só para quem é da equipe — o RLS garante). */
   async agenda(businessId: string, fromISO: string, toISO: string): Promise<Appointment[]> {
     const { data, error } = await supabase.from('appointments')
@@ -144,9 +175,9 @@ export const api = {
     return (data ?? []).map(s => ({ ...toService(s), active: s.active as boolean, position: s.position as number }));
   },
   async allStaff(businessId: string) {
-    const { data, error } = await supabase.from('staff').select('*').eq('business_id', businessId).order('position');
+    const { data, error } = await supabase.from('staff').select('*').eq('business_id', businessId).order('position').order('name').order('id');
     fail(error);
-    return (data ?? []).map(s => ({ id: s.id as string, name: s.name as string, unitId: s.unit_id as string, photo: s.photo_url ?? undefined, active: s.active as boolean, linked: !!s.user_id }));
+    return (data ?? []).map(s => ({ id: s.id as string, name: s.name as string, unitId: s.unit_id as string, photo: s.photo_url ?? undefined, active: s.active as boolean, linked: !!s.user_id, serviceCommission: Number(s.commission_service_pct ?? 0), productCommission: Number(s.commission_product_pct ?? 0) }));
   },
   async saveStaff(businessId: string, s: { id?: string; name: string; unitId: string; active?: boolean }) {
     const row = { business_id: businessId, name: s.name, unit_id: s.unitId, active: s.active ?? true };

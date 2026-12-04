@@ -4,13 +4,18 @@ import { useAuth } from '@/src/components/AuthContext';
 import { Button, Notice, Section, c, maskPhone, ui } from '@/src/components/ui';
 import { api, fullPhone } from '@/src/lib/api';
 import { supabase } from '@/src/lib/supabase';
+import { decimal, percent } from '@/src/components/gestao/data';
 import type { Unit } from '@/src/lib/types';
 import { Field, Option, QueryNotice, SaveNotice, layout, useQuery, useSave } from './shared';
 
-export async function loadUnits(id: string): Promise<(Pick<Unit, 'id' | 'name' | 'hours'> & { active: boolean })[]> {
-  const { data, error } = await supabase.from('units').select('id, name, hours, active').eq('business_id', id).order('position');
+export type PanelUnit = Pick<Unit, 'id' | 'name' | 'hours' | 'address' | 'district' | 'city' | 'phone' | 'payments'>
+  & { active: boolean; photo_url: string | null };
+
+export async function loadUnits(id: string): Promise<PanelUnit[]> {
+  const { data, error } = await supabase.from('units').select('id, name, hours, active, address, district, city, phone, payments, photo_url')
+    .eq('business_id', id).order('position');
   if (error) throw new Error(error.message);
-  return data ?? [];
+  return (data ?? []).map(unit => ({ ...unit, phone: unit.phone ?? '' }));
 }
 
 export function Staff({ id }: { id: string }) {
@@ -25,6 +30,7 @@ export function Staff({ id }: { id: string }) {
   const [name, setName] = useState('');
   const [unit, setUnit] = useState('');
   const [link, setLink] = useState<string>();
+  const [commission, setCommission] = useState<{ id: string; service: string; product: string }>();
   const [phone, setPhone] = useState('');
   const [validation, setValidation] = useState('');
   const units = query.data?.units.filter(item => item.active) ?? [];
@@ -33,6 +39,7 @@ export function Staff({ id }: { id: string }) {
   function clear() {
     setEditing(false);
     setLink(undefined);
+    setCommission(undefined);
     setValidation('');
     save.reset();
   }
@@ -41,6 +48,21 @@ export function Staff({ id }: { id: string }) {
     if (!name.trim() || !unitId) return setValidation('Informe o nome e selecione uma unidade.');
     setValidation('');
     void save.save(() => api.saveStaff(id, { name: name.trim(), unitId }), clear);
+  }
+
+  function saveCommission() {
+    if (!commission) return;
+    const service = decimal(commission.service), product = decimal(commission.product);
+    if (!Number.isFinite(service) || !Number.isFinite(product) || service > 100 || product > 100) {
+      setValidation('Informe percentuais entre 0 e 100%.'); return;
+    }
+    setValidation('');
+    void save.save(async () => {
+      const { error } = await supabase.from('staff').update({
+        commission_service_pct: service, commission_product_pct: product,
+      }).eq('id', commission.id).eq('business_id', id).select('id').single();
+      if (error) throw new Error(error.message);
+    }, clear);
   }
 
   function connect(staffId: string) {
@@ -56,7 +78,7 @@ export function Staff({ id }: { id: string }) {
     <SaveNotice error={save.error} saved={save.saved} />
     {!query.data && !query.error && <ActivityIndicator color={c.violet} accessibilityLabel="Carregando equipe" />}
     {query.data && !query.data.staff.length && <Text style={ui.subtitle}>Nenhum profissional cadastrado.</Text>}
-    {!editing && !link && query.data && <Button label="Adicionar profissional" disabled={save.busy || !units.length}
+    {!editing && !link && !commission && query.data && <Button label="Adicionar profissional" disabled={save.busy || !units.length}
       onPress={() => { clear(); setName(''); setUnit(''); setEditing(true); }} />}
     {query.data && !units.length && <Text style={ui.detail}>É preciso ter uma unidade ativa para adicionar um profissional.</Text>}
     {editing && <View style={layout.divider}>
@@ -74,6 +96,16 @@ export function Staff({ id }: { id: string }) {
     {query.data?.staff.map(row => <View key={row.id} style={layout.divider}>
       <Text style={ui.rowTitle}>{row.name}</Text>
       <Text style={ui.detail}>{[query.data?.units.find(item => item.id === row.unitId)?.name, row.active ? 'Ativo' : 'Inativo', row.linked ? 'Conta vinculada' : 'Sem conta vinculada'].filter(Boolean).join(' · ')}</Text>
+      <Text style={ui.detail}>Serviços {percent(row.serviceCommission)} · Produtos {percent(row.productCommission)}</Text>
+      {commission?.id === row.id && <View style={layout.group}>
+        <Field label="Comissão em serviços (%)" value={commission.service} onChangeText={service => setCommission({ ...commission, service })} keyboardType="decimal-pad" editable={!save.busy} />
+        <Field label="Comissão em produtos (%)" value={commission.product} onChangeText={product => setCommission({ ...commission, product })} keyboardType="decimal-pad" editable={!save.busy} />
+        {!!validation && <Notice text={validation} />}
+        <View style={layout.actions}>
+          <Option label="Salvar comissões" onPress={saveCommission} disabled={save.busy} />
+          <Option label="Cancelar" onPress={clear} disabled={save.busy} />
+        </View>
+      </View>}
       {link === row.id && <>
         <Field label="Celular da conta com DDD" value={phone} onChangeText={value => setPhone(maskPhone(value))} keyboardType="phone-pad" autoComplete="tel-national" editable={!save.busy} />
         {!!validation && <Notice text={validation} />}
@@ -82,7 +114,9 @@ export function Staff({ id }: { id: string }) {
           <Option label="Cancelar" disabled={save.busy} onPress={clear} />
         </View>
       </>}
-      {!editing && !link && <View style={layout.actions}>
+      {!editing && !link && !commission && <View style={layout.actions}>
+        <Option label="Comissões" accessibilityLabel={'Comissões de ' + row.name} disabled={save.busy}
+          onPress={() => { clear(); setCommission({ id: row.id, service: String(row.serviceCommission), product: String(row.productCommission) }); }} />
         <Option label={row.active ? 'Desativar' : 'Ativar'} disabled={save.busy} onPress={() => void save.save(() => api.saveStaff(id, { ...row, active: !row.active }))} />
         {!row.linked && <Option label="Ligar à conta" disabled={save.busy} onPress={() => { clear(); setPhone(''); setLink(row.id); }} />}
       </View>}

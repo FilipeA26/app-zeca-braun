@@ -53,7 +53,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BarProps)
           }}
           style={s.item}>
           {options.tabBarIcon?.({ focused, color, size: 21 })}
-          <Text style={[s.label, { color }]}>{label}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={[s.label, route.name === 'agenda' && s.longLabel, { color }]}>{label}</Text>
         </Tap>;
       })}
     </View>
@@ -69,5 +69,6 @@ const s = StyleSheet.create({
   },
   pill: { position: 'absolute', top: 6, bottom: 6, left: 0, borderRadius: 26, backgroundColor: c.surfaceHi },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, borderRadius: 26 },
-  label: { fontFamily: theme.fonts.medium, fontSize: 11, letterSpacing: 0.2 },
+  longLabel: { fontSize: 8.5 },
+  label: { fontFamily: theme.fonts.medium, fontSize: 10 },
 });

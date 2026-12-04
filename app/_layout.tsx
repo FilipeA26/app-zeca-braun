@@ -1,4 +1,5 @@
 import { ThemeProvider, DarkTheme, Stack } from 'expo-router';
+import Head from 'expo-router/head';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts, InstrumentSerif_400Regular } from '@expo-google-fonts/instrument-serif';
 import { Manrope_400Regular, Manrope_500Medium, Manrope_700Bold } from '@expo-google-fonts/manrope';
@@ -19,6 +20,7 @@ export default function RootLayout() {
   if (error) return <Text style={{ color: theme.colors.text }}>Não foi possível carregar as fontes.</Text>;
   return <ThemeProvider value={navTheme}><AuthProvider><BusinessProvider><StageProvider><BookingProvider>
     <View style={{ flex: 1, backgroundColor: theme.colors.bg }}>
+      <Head><title>BarberShop</title></Head>
       <StageBackground />
       <StatusBar style="light" />
       {/* Transições nativas da plataforma; com movimento reduzido, só fade. */}

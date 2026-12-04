@@ -1,9 +1,13 @@
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
+import { useBusiness } from '@/src/components/BusinessContext';
 import { Button, Notice, Section, c, maskPhone, ui } from '@/src/components/ui';
+import { PAYMENT_LABEL } from '@/src/data/units';
 import { api, fullPhone } from '@/src/lib/api';
-import type { Business, Membership, Unit, Weekday, WeekHours } from '@/src/lib/types';
-import { loadUnits } from './Staff';
+import { supabase } from '@/src/lib/supabase';
+import type { Business, Membership, PaymentMethod, Unit, Weekday, WeekHours } from '@/src/lib/types';
+import { loadUnits, type PanelUnit } from './Staff';
+import { PhotoField } from './PhotoField';
 import { Field, Option, QueryNotice, SaveNotice, layout, useQuery, useSave } from './shared';
 
 const days = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
@@ -12,6 +16,7 @@ const halfHour = /^([01]\d|2[0-3]):(00|30)$/;
 
 export function Settings({ member }: { member: Membership }) {
   const { businessId: id, businessSlug } = member;
+  const { business: currentBusiness, reload } = useBusiness();
   const load = useCallback(async () => {
     const [{ business }, units] = await Promise.all([api.loadBusiness(businessSlug), loadUnits(id)]);
     return { business, units };
@@ -20,21 +25,67 @@ export function Settings({ member }: { member: Membership }) {
   const save = useSave(id, query.refresh);
   const [selected, setSelected] = useState<string>();
   const unit = query.data?.units.find(item => item.id === selected) ?? query.data?.units[0];
+  async function refreshImages() {
+    await Promise.all([query.refresh(), currentBusiness.id === id ? reload() : undefined]);
+  }
 
   return <Section title="Horários e dados">
     <QueryNotice error={query.error} refresh={query.refresh} />
     <SaveNotice error={save.error} saved={save.saved} />
     {!query.data && !query.error && <ActivityIndicator color={c.violet} accessibilityLabel="Carregando horários e dados" />}
+    {query.data && <PhotoField businessId={id} url={query.data.business.logo} onSaved={refreshImages} />}
+    {!!query.data?.units.length && <Text style={[ui.heading, { marginTop: 24 }]}>Unidades</Text>}
     {!!query.data?.units.length && <View style={layout.actions}>
       {query.data.units.map(item => <Option key={item.id} label={item.active ? item.name : item.name + ' · Inativa'} selected={item.id === unit?.id}
         disabled={save.busy} onPress={() => { save.reset(); setSelected(item.id); }} />)}
     </View>}
+    {unit && <PhotoField key={unit.id} businessId={id} unitId={unit.id} url={unit.photo_url} onSaved={refreshImages} />}
+    {unit && <UnitForm key={JSON.stringify([unit.id, unit.address, unit.district, unit.city, unit.phone, unit.payments])}
+      unit={unit} busy={save.busy} submit={fields => void save.save(async () => {
+        const { error } = await supabase.from('units').update(fields).eq('business_id', id).eq('id', unit.id).select('id').single();
+        if (error) throw new Error(error.message);
+      })} />}
     {unit && <HoursForm key={unit.id + JSON.stringify(unit.hours)} unit={unit} busy={save.busy}
       submit={hours => void save.save(() => api.saveUnit(unit.id, { hours }))} />}
     {query.data && !unit && <Text style={ui.subtitle}>Nenhuma unidade cadastrada.</Text>}
-    {query.data && <BusinessForm key={JSON.stringify(query.data.business)} business={query.data.business} busy={save.busy}
+    {query.data && <BusinessForm key={JSON.stringify([query.data.business.id, query.data.business.name, query.data.business.about, query.data.business.whatsapp, query.data.business.instagram])}
+      business={query.data.business} busy={save.busy}
       submit={patch => void save.save(() => api.saveBusiness(id, patch))} />}
   </Section>;
+}
+
+type UnitFields = { address: string; district: string; city: string; phone: string | null; payments: PaymentMethod[] };
+const paymentMethods = Object.keys(PAYMENT_LABEL) as PaymentMethod[];
+
+function UnitForm({ unit, busy, submit }: { unit: PanelUnit; busy: boolean; submit: (fields: UnitFields) => void }) {
+  const [fields, setFields] = useState({ address: unit.address, district: unit.district, city: unit.city,
+    phone: maskPhone(unit.phone.replace(/^55(?=\d{10,11}$)/, '')), payments: unit.payments ?? [] });
+  const [error, setError] = useState('');
+  return <View style={layout.divider}>
+    <Text style={ui.heading}>Dados da unidade</Text>
+    <Field label="Endereço" value={fields.address} onChangeText={address => setFields({ ...fields, address })} editable={!busy} />
+    <Field label="Bairro" value={fields.district} onChangeText={district => setFields({ ...fields, district })} editable={!busy} />
+    <Field label="Cidade" value={fields.city} onChangeText={city => setFields({ ...fields, city })} editable={!busy} />
+    <Field label="Telefone da unidade com DDD" value={fields.phone} onChangeText={phone => setFields({ ...fields, phone: maskPhone(phone) })}
+      keyboardType="phone-pad" editable={!busy} />
+    <Text style={ui.label}>Formas de pagamento</Text>
+    <View style={layout.actions}>
+      {paymentMethods.map(method => {
+        const selected = fields.payments.includes(method);
+        return <Option key={method} label={PAYMENT_LABEL[method]} selected={selected} disabled={busy}
+          onPress={() => setFields({ ...fields, payments: selected ? fields.payments.filter(item => item !== method) : [...fields.payments, method] })} />;
+      })}
+    </View>
+    {!!error && <Notice text={error} />}
+    <Button label="Salvar dados da unidade" disabled={busy} onPress={() => {
+      const { address, district, city, payments } = fields;
+      const phone = fullPhone(fields.phone);
+      if (address.trim().length < 3 || city.trim().length < 2) return setError('Informe o endereço e a cidade da unidade.');
+      if (phone && !/^55\d{10,11}$/.test(phone)) return setError('Confira o telefone com DDD.');
+      setError('');
+      submit({ address: address.trim(), district: district.trim(), city: city.trim(), phone: phone || null, payments });
+    }} />
+  </View>;
 }
 
 function HoursForm({ unit, busy, submit }: { unit: Pick<Unit, 'hours' | 'name'>; busy: boolean; submit: (hours: WeekHours) => void }) {

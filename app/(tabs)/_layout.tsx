@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 import { useReducedMotion } from 'react-native-reanimated';
-import { House, CalendarDays, Crown, UserRound } from 'lucide-react-native';
+import { House, CalendarDays, Search, Heart, UserRound } from 'lucide-react-native';
 import { useStage } from '@/src/components/stage';
 import { TabBar } from '@/src/components/TabBar';
 import { Easing } from 'react-native';
@@ -21,8 +21,9 @@ export default function TabLayout() {
     transitionSpec: { animation: 'timing', config: { duration: DUR.quick, easing: EASE_RN } },
   }}>
     <Tabs.Screen name="index" options={{ title: 'Início', tabBarIcon: ({ color }) => <House color={color} size={21} /> }} />
-    <Tabs.Screen name="agenda" options={{ title: 'Agenda', tabBarIcon: ({ color }) => <CalendarDays color={color} size={21} /> }} />
-    <Tabs.Screen name="clube" options={{ title: 'Clube', tabBarIcon: ({ color }) => <Crown color={color} size={21} /> }} />
+    <Tabs.Screen name="buscar" options={{ title: 'Buscar', tabBarIcon: ({ color }) => <Search color={color} size={21} /> }} />
+    <Tabs.Screen name="favoritos" options={{ title: 'Favoritos', tabBarIcon: ({ color }) => <Heart color={color} size={21} /> }} />
+    <Tabs.Screen name="agenda" options={{ title: 'Agendamentos', tabBarIcon: ({ color }) => <CalendarDays color={color} size={21} /> }} />
     <Tabs.Screen name="perfil" options={{ title: 'Perfil', tabBarIcon: ({ color }) => <UserRound color={color} size={21} /> }} />
   </Tabs>;
 }

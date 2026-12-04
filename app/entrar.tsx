@@ -4,7 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Eye, EyeOff, X } from 'lucide-react-native';
 import { useAuth } from '@/src/components/AuthContext';
-import { useBusiness } from '@/src/components/BusinessContext';
 import { Segmented } from '@/src/components/Segmented';
 import { Reveal } from '@/src/components/Reveal';
 import { Button, Notice, Tap, ui, c, maskPhone } from '@/src/components/ui';
@@ -18,7 +17,6 @@ type Mode = 'entrar' | 'criar';
 export default function SignIn() {
   const { voltar, depois } = useLocalSearchParams<{ voltar?: string; depois?: string }>();
   const { signIn, signUp } = useAuth();
-  const { business } = useBusiness();
   const [mode, setMode] = useState<Mode>('entrar');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -76,7 +74,7 @@ export default function SignIn() {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[ui.page, { paddingTop: 8, paddingBottom: 48 }]}>
         <Reveal index={0}>
           <Text accessibilityRole="header" style={ui.title}>{mode === 'entrar' ? 'Entrar' : 'Criar conta'}</Text>
-          <Text style={ui.subtitle}>{mode === 'entrar' ? `Para agendar na ${business.name} e em outros estabelecimentos do app.` : 'Uma conta só para todos os estabelecimentos do app.'}</Text>
+          <Text style={ui.subtitle}>Uma conta só para todos os estabelecimentos do app.</Text>
         </Reveal>
         <Reveal index={1} style={{ marginTop: 28 }}>
           <Segmented variant="pill" value={mode} onChange={m => { setError(''); setForgot(false); setMode(m); }} items={[{ id: 'entrar', label: 'Entrar' }, { id: 'criar', label: 'Criar conta' }]} />

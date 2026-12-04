@@ -12,7 +12,9 @@
       },
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://jgknsoykexicndmknfoi.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_KEY": "sb_publishable_yAZSbrkFzh7aAvl36B666Q_6ijNhq7T"
+        "EXPO_PUBLIC_SUPABASE_KEY": "sb_publishable_yAZSbrkFzh7aAvl36B666Q_6ijNhq7T",
+        "GRADLE_OPTS": "-Dorg.gradle.jvmargs=\"-Xmx3g -XX:MaxMetaspaceSize=1g\" -Dorg.gradle.parallel=false -Dorg.gradle.workers.max=2",
+        "CMAKE_BUILD_PARALLEL_LEVEL": "2"
       }
     },
     "production": {
@@ -22,7 +24,9 @@
       },
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://jgknsoykexicndmknfoi.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_KEY": "sb_publishable_yAZSbrkFzh7aAvl36B666Q_6ijNhq7T"
+        "EXPO_PUBLIC_SUPABASE_KEY": "sb_publishable_yAZSbrkFzh7aAvl36B666Q_6ijNhq7T",
+        "GRADLE_OPTS": "-Dorg.gradle.jvmargs=\"-Xmx3g -XX:MaxMetaspaceSize=1g\" -Dorg.gradle.parallel=false -Dorg.gradle.workers.max=2",
+        "CMAKE_BUILD_PARALLEL_LEVEL": "2"
       }
     }
   },

@@ -104,6 +104,8 @@ export interface Appointment {
   endsAt: string;
   customerName: string;
   customerPhone: string; // só dígitos
+  arrivedAt?: string;
+  customerId?: string;
   status: AppointmentStatus;
   createdAt: string;
   /** Vindos do banco: nomes somados ("Corte + Barba"), duração e preço no momento da reserva. */

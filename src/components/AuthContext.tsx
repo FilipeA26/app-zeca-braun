@@ -4,10 +4,12 @@ import { supabase } from '@/src/lib/supabase';
 import { loginEmail } from '@/src/lib/api';
 import type { Membership, Profile } from '@/src/lib/types';
 
+type AccountProfile = Profile & { photoUrl?: string; birthdate?: string };
+
 type State = {
   ready: boolean;
   session: Session | null;
-  profile: Profile | null;
+  profile: AccountProfile | null;
   memberships: Membership[];
   signIn: (phone: string, password: string) => Promise<void>;
   signUp: (input: { name: string; phone: string; password: string; email?: string }) => Promise<void>;
@@ -21,7 +23,7 @@ const Context = createContext<State | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [profile, setProfile] = useState<AccountProfile | null>(null);
   const [memberships, setMemberships] = useState<Membership[]>([]);
 
   const load = useCallback(async (s: Session | null) => {
@@ -30,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       supabase.from('profiles').select('*').eq('id', s.user.id).maybeSingle(),
       supabase.from('members').select('business_id, role, staff_id, businesses(name, slug)').eq('user_id', s.user.id),
     ]);
-    setProfile(p ? { id: p.id, name: p.name, phone: p.phone, email: p.email ?? undefined } : null);
+    setProfile(p ? { id: p.id, name: p.name, phone: p.phone, email: p.email ?? undefined, photoUrl: p.photo_url ?? undefined, birthdate: p.birthdate ?? undefined } : null);
     setMemberships((m ?? []).map((r: any) => ({ businessId: r.business_id, role: r.role, staffId: r.staff_id, businessName: r.businesses?.name ?? '', businessSlug: r.businesses?.slug ?? '' })));
   }, []);
 
@@ -58,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw new Error(error.message);
     await signIn(phone, password);
   };
-  const signOut = async () => { await supabase.auth.signOut(); setProfile(null); setMemberships([]); };
+  const signOut = async () => { const { error } = await supabase.auth.signOut(); if (error) throw error; setProfile(null); setMemberships([]); };
 
   return <Context.Provider value={{ ready, session, profile, memberships, signIn, signUp, signOut, refresh: () => load(session) }}>{children}</Context.Provider>;
 }
