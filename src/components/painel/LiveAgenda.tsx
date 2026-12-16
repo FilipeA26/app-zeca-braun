@@ -1,3 +1,5 @@
+import { DailyStaff } from './DailyStaff';
+import { useChanges } from './Changes';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { addDays, format } from 'date-fns';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
@@ -33,8 +35,8 @@ function stateOf(row: Appointment) {
   return row.status === 'confirmed' && row.arrivedAt ? status.arrived : status[row.status];
 }
 
-export function LiveAgenda({ member, revision, onOpen, onSell, onCash, busy, error: actionError }: {
-  member: Membership; revision: number; onOpen: (appointment: Appointment) => void;
+export function LiveAgenda({ onOrder, member, revision, onOpen, onSell, onCash, busy, error: actionError }: {
+  onOrder: (id: string) => void; member: Membership; revision: number; onOpen: (appointment: Appointment) => void;
   onSell: (unitId?: string) => void; onCash: (unitId?: string) => void; busy: boolean; error: string;
 }) {
   const { businessId, staffId, role } = member;
@@ -55,6 +57,7 @@ export function LiveAgenda({ member, revision, onOpen, onSell, onCash, busy, err
     rows: await api.agenda(businessId, dayStart(day), dayStart(dayAfter(day, 1))),
   }), [businessId, day]);
   const { data, error, refresh } = useQuery(load);
+  const changes = useChanges(businessId);
   const units = useQuery(useCallback(() => unitOptions(businessId), [businessId]));
   const staff = useQuery(useCallback(() => api.allStaff(businessId), [businessId]));
   const refreshCurrent = useRef(refresh);
@@ -135,6 +138,8 @@ export function LiveAgenda({ member, revision, onOpen, onSell, onCash, busy, err
       <Option label="Todas as unidades" selected={!selectedUnit} onPress={() => setSelectedUnit(undefined)} />
       {units.data.map(unit => <Option key={unit.id} label={unit.name} selected={unit.id === selectedUnit} onPress={() => setSelectedUnit(unit.id)} />)}
     </ScrollView>}
+    <DailyStaff compact member={member} unitId={selectedUnit} revision={revision} from={dayStart(day)} to={dayStart(dayAfter(day, 1))} onOrder={onOrder} />
+    <QueryNotice error={changes.error} refresh={changes.refresh} />
     {role === 'equipe' && <View style={layout.actions}>
       <Option label="Meus horários" selected={!all} onPress={() => setAll(false)} />
       <Option label="Todos" selected={all} onPress={() => setAll(true)} />
@@ -164,6 +169,7 @@ export function LiveAgenda({ member, revision, onOpen, onSell, onCash, busy, err
                 return <Tap key={row.id} accessibilityRole="button" accessibilityLabel={'Abrir comanda de ' + row.customerName + ', ' + label}
                   disabled={busy || row.status === 'cancelled'} onPress={() => onOpen(row)}
                   style={{ minHeight: 48, padding: 8, borderLeftWidth: 3, borderLeftColor: state.color, backgroundColor: c.surfaceHi, borderRadius: 6 }}>
+                  {changes.data?.has(row.id) && <Text style={[ui.label, { color: c.violet }]}>Pedido de troca</Text>}
                   <Text style={ui.rowTitle}>{row.customerName}</Text>
                   <Text style={ui.detail}>{appointmentNames(row)} · {timeLabel(row.endsAt)}</Text>
                   <Text style={[ui.detail, { color: state.color }]}>{state.label}{!selectedUnit && visibleUnits.length > 1 ? ' · ' + (row.unitName ?? '') : ''}</Text>

@@ -21,6 +21,7 @@ export default function SignIn() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const [who, setWho] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [show, setShow] = useState(false);
@@ -30,8 +31,10 @@ export default function SignIn() {
   const lock = useRef(false);
 
   const phoneOk = /^\d{10,11}$/.test(phone);
+  const whoIsEmail = who.includes('@');
+  const whoOk = whoIsEmail ? /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(who) : /^\d{10,11}$/.test(who.replace(/\D/g, ''));
   const valid = mode === 'entrar'
-    ? phoneOk && password.length >= 6
+    ? whoOk && password.length >= 6
     : name.trim().length >= 2 && phoneOk && password.length >= 6 && password === confirm && (!email || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email));
 
   function leave() {
@@ -44,7 +47,7 @@ export default function SignIn() {
     if (!valid || lock.current) return;
     lock.current = true; setBusy(true); setError('');
     try {
-      if (mode === 'entrar') await signIn(phone, password);
+      if (mode === 'entrar') await signIn(whoIsEmail ? who.trim() : who.replace(/\D/g, ''), password);
       else await signUp({ name: name.trim(), phone, password, email: email.trim() || undefined });
       haptic.success();
       leave();
@@ -84,9 +87,15 @@ export default function SignIn() {
             <Text nativeID="su-name" style={ui.label}>Nome completo</Text>
             <TextInput aria-labelledby="su-name" accessibilityLabel="Nome completo" autoComplete="name" value={name} onChangeText={v => { setError(''); setName(v); }} style={ui.input} placeholder="Como você se chama?" placeholderTextColor={c.muted} maxLength={80} />
           </>}
-          <Text nativeID="su-phone" style={ui.label}>Celular com DDD</Text>
-          <TextInput aria-labelledby="su-phone" accessibilityLabel="Celular com DDD" autoComplete="tel" keyboardType="phone-pad" value={maskPhone(phone)}
-            onChangeText={v => { setError(''); setPhone(v.replace(/\D/g, '').slice(0, 11)); }} style={ui.input} placeholder="(33) 99999-9999" placeholderTextColor={c.muted} maxLength={16} />
+          {mode === 'entrar' ? <>
+            <Text nativeID="su-who" style={ui.label}>Celular ou e-mail</Text>
+            <TextInput aria-labelledby="su-who" accessibilityLabel="Celular com DDD ou e-mail" autoComplete="username" keyboardType="email-address" autoCapitalize="none" value={whoIsEmail || /[a-z]/i.test(who) ? who : maskPhone(who.replace(/\D/g, '').slice(0, 11))}
+              onChangeText={v => { setError(''); setWho(v.includes('@') || /[a-z]/i.test(v) ? v.trim() : v.replace(/\D/g, '').slice(0, 11)); }} style={ui.input} placeholder="(33) 99999-9999 ou seu@email.com" placeholderTextColor={c.muted} maxLength={120} />
+          </> : <>
+            <Text nativeID="su-phone" style={ui.label}>Celular com DDD</Text>
+            <TextInput aria-labelledby="su-phone" accessibilityLabel="Celular com DDD" autoComplete="tel" keyboardType="phone-pad" value={maskPhone(phone)}
+              onChangeText={v => { setError(''); setPhone(v.replace(/\D/g, '').slice(0, 11)); }} style={ui.input} placeholder="(33) 99999-9999" placeholderTextColor={c.muted} maxLength={16} />
+          </>}
           {mode === 'criar' && <>
             <Text nativeID="su-email" style={ui.label}>E-mail (opcional)</Text>
             <TextInput aria-labelledby="su-email" accessibilityLabel="E-mail, opcional" autoComplete="email" keyboardType="email-address" autoCapitalize="none" value={email} onChangeText={v => { setError(''); setEmail(v.trim()); }} style={ui.input} placeholder="seu@email.com" placeholderTextColor={c.muted} maxLength={120} />

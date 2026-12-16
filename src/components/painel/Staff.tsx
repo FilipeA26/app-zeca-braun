@@ -21,8 +21,16 @@ export async function loadUnits(id: string): Promise<PanelUnit[]> {
 export function Staff({ id }: { id: string }) {
   const { profile } = useAuth();
   const load = useCallback(async () => {
-    const [staff, units] = await Promise.all([api.allStaff(id), loadUnits(id)]);
-    return { staff, units };
+    const [staff, units, catalog, off] = await Promise.all([
+      api.allStaff(id), loadUnits(id), api.allServices(id),
+      supabase.from('staff_service_off').select('staff_id,service_id').eq('business_id', id),
+    ]);
+    if (off.error) throw new Error(off.error.message);
+    const services = catalog.filter(service => service.active);
+    return { units, services, staff: staff.map(person => ({
+      ...person, excluded: services.filter(service => off.data.some(entry =>
+        entry.staff_id === person.id && entry.service_id === service.id)).map(service => service.id),
+    })) };
   }, [id]);
   const query = useQuery(load);
   const save = useSave(id, query.refresh);
@@ -36,7 +44,35 @@ export function Staff({ id }: { id: string }) {
   const units = query.data?.units.filter(item => item.active) ?? [];
   const unitId = unit || units[0]?.id;
 
+  const [skills, setSkills] = useState<{ staffId: string; off: string[] }>();
+  const services = query.data?.services ?? [];
+
+  function saveSkills() {
+    if (!skills) return;
+    const { staffId, off } = skills;
+    void save.save(async () => {
+      const enabled = services.filter(service => !off.includes(service.id)).map(service => service.id);
+      try {
+        if (off.length) {
+          const { error } = await supabase.from('staff_service_off').upsert(
+            off.map(service_id => ({ business_id: id, staff_id: staffId, service_id })),
+            { onConflict: 'staff_id,service_id', ignoreDuplicates: true });
+          if (error) throw new Error(error.message);
+        }
+        if (enabled.length) {
+          const { error } = await supabase.from('staff_service_off').delete()
+            .eq('business_id', id).eq('staff_id', staffId).in('service_id', enabled);
+          if (error) throw new Error(error.message);
+        }
+      } catch (error) {
+        await query.refresh();
+        throw error;
+      }
+    }, clear);
+  }
+
   function clear() {
+    setSkills(undefined);
     setEditing(false);
     setLink(undefined);
     setCommission(undefined);
@@ -78,7 +114,7 @@ export function Staff({ id }: { id: string }) {
     <SaveNotice error={save.error} saved={save.saved} />
     {!query.data && !query.error && <ActivityIndicator color={c.violet} accessibilityLabel="Carregando equipe" />}
     {query.data && !query.data.staff.length && <Text style={ui.subtitle}>Nenhum profissional cadastrado.</Text>}
-    {!editing && !link && !commission && query.data && <Button label="Adicionar profissional" disabled={save.busy || !units.length}
+    {!skills && !editing && !link && !commission && query.data && <Button label="Adicionar profissional" disabled={save.busy || !units.length}
       onPress={() => { clear(); setName(''); setUnit(''); setEditing(true); }} />}
     {query.data && !units.length && <Text style={ui.detail}>É preciso ter uma unidade ativa para adicionar um profissional.</Text>}
     {editing && <View style={layout.divider}>
@@ -97,6 +133,24 @@ export function Staff({ id }: { id: string }) {
       <Text style={ui.rowTitle}>{row.name}</Text>
       <Text style={ui.detail}>{[query.data?.units.find(item => item.id === row.unitId)?.name, row.active ? 'Ativo' : 'Inativo', row.linked ? 'Conta vinculada' : 'Sem conta vinculada'].filter(Boolean).join(' · ')}</Text>
       <Text style={ui.detail}>Serviços {percent(row.serviceCommission)} · Produtos {percent(row.productCommission)}</Text>
+      <Text style={ui.detail}>{!services.length ? 'Sem serviços ativos' : row.excluded.length
+        ? 'Faz ' + (services.length - row.excluded.length) + ' de ' + services.length : 'Faz todos'}</Text>
+      {skills?.staffId === row.id && <View style={layout.group}>
+        <Text style={ui.rowTitle}>Serviços que faz</Text>
+        <View style={layout.actions}>
+          <Option label="Todos" disabled={save.busy} onPress={() => setSkills({ ...skills, off: [] })} />
+          <Option label="Nenhum" disabled={save.busy} onPress={() => setSkills({ ...skills, off: services.map(item => item.id) })} />
+        </View>
+        <View style={layout.actions}>
+          {services.map(item => {
+            const checked = !skills.off.includes(item.id);
+            return <Option key={item.id} label={item.name} selected={checked} disabled={save.busy}
+              onPress={() => setSkills({ ...skills, off: checked ? [...skills.off, item.id] : skills.off.filter(key => key !== item.id) })} />;
+          })}
+        </View>
+        <Button label="Salvar serviços" disabled={save.busy} onPress={saveSkills} />
+        <Option label="Cancelar" disabled={save.busy} onPress={clear} />
+      </View>}
       {commission?.id === row.id && <View style={layout.group}>
         <Field label="Comissão em serviços (%)" value={commission.service} onChangeText={service => setCommission({ ...commission, service })} keyboardType="decimal-pad" editable={!save.busy} />
         <Field label="Comissão em produtos (%)" value={commission.product} onChangeText={product => setCommission({ ...commission, product })} keyboardType="decimal-pad" editable={!save.busy} />
@@ -114,7 +168,9 @@ export function Staff({ id }: { id: string }) {
           <Option label="Cancelar" disabled={save.busy} onPress={clear} />
         </View>
       </>}
-      {!editing && !link && !commission && <View style={layout.actions}>
+      {!skills && !editing && !link && !commission && <View style={layout.actions}>
+        <Option label="Serviços que faz" accessibilityLabel={'Serviços que faz · ' + row.name} disabled={save.busy || !services.length}
+          onPress={() => { clear(); setSkills({ staffId: row.id, off: row.excluded }); }} />
         <Option label="Comissões" accessibilityLabel={'Comissões de ' + row.name} disabled={save.busy}
           onPress={() => { clear(); setCommission({ id: row.id, service: String(row.serviceCommission), product: String(row.productCommission) }); }} />
         <Option label={row.active ? 'Desativar' : 'Ativar'} disabled={save.busy} onPress={() => void save.save(() => api.saveStaff(id, { ...row, active: !row.active }))} />

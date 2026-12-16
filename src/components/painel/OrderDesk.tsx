@@ -1,3 +1,4 @@
+import { ChangeCard, useChanges } from './Changes';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { Button, Notice, appointmentLabel, c, openUrl, ui } from '@/src/components/ui';
@@ -52,11 +53,45 @@ function OrderEditor({ member, appointment, onDismiss, onChanged, onCash, bundle
   const [legacyAction, setLegacyAction] = useState<'cancelled' | 'done'>();
   const op = useOperation(refresh);
   const open = order.status === 'open';
+  const changes = useChanges(id, order.appointment_id, refresh);
+  const pending = appointment && changes.data?.get(appointment.id);
+  const [needsPrice, setNeedsPrice] = useState<{ serviceId: string; name: string }[]>([]);
+
+  function decide(approve: boolean) {
+    if (!pending) return;
+    void op.run(async () => {
+      const response = await supabase.rpc('decide_change', { p_id: pending.id, p_approve: approve });
+      if (response.error) {
+        await Promise.all([changes.refresh(), refresh()]);
+        throw new Error(response.error.message);
+      }
+      if (approve) {
+        const missing = response.data?.needsPrice ?? [];
+        setNeedsPrice(missing);
+        setAdd(missing.length ? 'servico' : undefined);
+        setItemId(missing[0]?.serviceId ?? '');
+        setLineStaff(null);
+        setPrice('');
+        setQuantity('1');
+        setEditingStaff(undefined);
+        await catalogRefresh();
+      }
+      await changes.refresh();
+      onChanged();
+    });
+  }
+
   const missingServices = (appointment?.serviceIds ?? []).filter(serviceId => {
     const service = catalog.services.find(row => row.id === serviceId);
     return service?.price === null && !items.some(item => item.service_id === serviceId);
   });
-  const selectedService = catalog.services.find(item => item.id === itemId);
+  for (const { serviceId } of needsPrice) {
+    if (!items.some(item => item.service_id === serviceId) && !missingServices.includes(serviceId)) missingServices.push(serviceId);
+  }
+  const requested = needsPrice.find(item => item.serviceId === itemId);
+  const selectedService = requested
+    ? { id: itemId, name: requested.name, price: null }
+    : catalog.services.find(item => item.id === itemId);
   const selectedProduct = catalog.products.find(item => item.id === itemId);
   const method = catalog.methods.find(item => item.id === methodId);
   const chosenCash = !!method && isCash(method.name);
@@ -171,6 +206,8 @@ function OrderEditor({ member, appointment, onDismiss, onChanged, onCash, bundle
       </View>}
     </View>
 
+    <QueryNotice error={changes.error} refresh={changes.refresh} />
+    {appointment && pending && <ChangeCard appointment={appointment} request={pending} busy={op.busy} decide={decide} />}
     <QueryNotice error={error} refresh={() => { void refresh(); void catalogRefresh(); }} />
     <View>
       <Text accessibilityRole="header" style={ui.heading}>Serviços e produtos</Text>
@@ -191,8 +228,11 @@ function OrderEditor({ member, appointment, onDismiss, onChanged, onCash, bundle
         </View>}
       </View>)}
       {open && <>
-        {!!missingServices.length && <Notice text={'Informe o valor de: ' + missingServices.map(serviceId => catalog.services.find(service => service.id === serviceId)?.name).join(', ') + '.'} />}
+        {!!missingServices.length && <Notice text={'Informe o valor de: ' + missingServices.map(serviceId => needsPrice.find(item => item.serviceId === serviceId)?.name ?? catalog.services.find(service => service.id === serviceId)?.name).join(', ') + '.'} />}
         <View style={layout.actions}>
+          {missingServices.map(serviceId => <Option key={serviceId} disabled={op.busy}
+            label={'Informar preço · ' + (needsPrice.find(item => item.serviceId === serviceId)?.name ?? catalog.services.find(item => item.id === serviceId)?.name)}
+            onPress={() => { setItemId(serviceId); setAdd('servico'); setPrice(''); setQuantity('1'); setLineStaff(null); }} />)}
           <Option label="Adicionar serviço" selected={add === 'servico'} disabled={op.busy} onPress={() => { setAdd('servico'); setItemId(''); }} />
           <Option label="Adicionar produto" selected={add === 'produto'} disabled={op.busy} onPress={() => { setAdd('produto'); setItemId(''); }} />
         </View>

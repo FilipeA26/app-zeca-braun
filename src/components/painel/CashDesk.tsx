@@ -1,3 +1,5 @@
+import { DailyStaff } from './DailyStaff';
+import type { Membership } from '@/src/lib/types';
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { useAuth } from '@/src/components/AuthContext';
@@ -10,7 +12,7 @@ import { AmountRow, OperationDialog, useOperation } from './operationShared';
 import { Field, Option, QueryNotice, layout, useQuery } from './shared';
 
 type CashOrder = Order & { order_items: OrderItem[]; order_payments: Payment[] };
-type Props = { businessId: string; unitId: string; unitName: string; onSell: () => void; onOrder: (id: string) => void; revision: number };
+type Props = { member: Membership; businessId: string; unitId: string; unitName: string; onSell: () => void; onOrder: (id: string) => void; revision: number };
 type Mode = 'abrir' | 'suprimento' | 'sangria' | 'fechar';
 const titles = { abrir: 'Abrir caixa', suprimento: 'Suprimento', sangria: 'Sangria', fechar: 'Fechar caixa' };
 const sum = <T,>(rows: T[], value: (row: T) => number) => roundMoney(rows.reduce((total, row) => total + value(row), 0));
@@ -49,7 +51,7 @@ async function ledger(businessId: string, unitId: string, day: string) {
   };
 }
 
-export function CashDesk({ businessId, unitId, unitName, onSell, onOrder, revision }: Props) {
+export function CashDesk({ member, businessId, unitId, unitName, onSell, onOrder, revision }: Props) {
   const { session, profile } = useAuth();
   const [day, setDay] = useState(() => localDateKey(new Date()));
   const [tab, setTab] = useState<'Movimentações' | 'Caixas do dia' | 'Resumo do dia'>('Movimentações');
@@ -172,6 +174,7 @@ export function CashDesk({ businessId, unitId, unitName, onSell, onOrder, revisi
       <Option label="Próximo dia" disabled={day >= today} onPress={() => setDay(dayAfter(day, 1))} />
     </View>
     {!isToday && <Text style={ui.text}>{day.split('-').reverse().join('/')}</Text>}
+    <DailyStaff member={member} unitId={unitId} revision={revision} from={dayStart(day)} to={dayStart(dayAfter(day, 1))} onOrder={onOrder} />
     <QueryNotice error={error} refresh={refresh} />
     {!data && !error && <ActivityIndicator color={c.violet} accessibilityLabel="Carregando caixa" />}
     {data && <>

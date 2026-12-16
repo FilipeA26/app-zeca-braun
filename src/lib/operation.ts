@@ -44,6 +44,12 @@ export function amount(value: string, fallback?: number) {
 export function operationError(cause: unknown) {
   const error = cause instanceof Error ? cause.message : '';
   const messages: Record<string, string> = {
+    FORBIDDEN: 'Sua conta não tem permissão para decidir este pedido.',
+    NOT_CHANGEABLE: 'O atendimento já terminou ou não está mais confirmado.',
+    NOT_PENDING: 'Este pedido já foi respondido ou cancelado.',
+    SLOT_TAKEN: 'A troca ocuparia o próximo horário do profissional, que já está reservado.',
+    STAFF_CANNOT_SERVICE: 'O profissional não realiza todos os serviços solicitados.',
+    ORDER_CLOSED: 'Esta comanda já foi fechada.',
     INVALID_AMOUNT: 'Informe um valor válido com até duas casas decimais.',
     INVALID_QUANTITY: 'Informe uma quantidade inteira maior que zero.',
     TIP_STAFF_REQUIRED: 'Escolha o colaborador da comanda antes de lançar uma gorjeta.',

@@ -108,7 +108,7 @@ function Panel({ member, welcome, back }: { member: Membership; welcome: boolean
         contentContainerStyle={{ width: '100%', maxWidth: 1250, alignSelf: 'center', paddingHorizontal: wide ? 32 : 16, paddingTop: 20, paddingBottom: 64 }}>
         <View style={{ display: active === 'Agenda' ? 'flex' : 'none', gap: 12 }}>
           {owner && welcome && <Button label="Cadastre seus serviços" onPress={() => { setConfig('Serviços'); select('Configurações'); }} />}
-          <LiveAgenda member={member} revision={revision} busy={open.busy} error={open.error} onCash={cash} onSell={unitId => setSale({ unitId })}
+          <LiveAgenda onOrder={orderId => setOrder({ id: orderId })} member={member} revision={revision} busy={open.busy} error={open.error} onCash={cash} onSell={unitId => setSale({ unitId })}
             onOpen={appointment => void open.run(async () => {
               const row = await appointmentOrder(id, appointment);
               setOrder({ id: row.id, appointment });
@@ -119,7 +119,7 @@ function Panel({ member, welcome, back }: { member: Membership; welcome: boolean
           {available.length > 1 && <ScrollView horizontal contentContainerStyle={layout.nav}>
             {available.map(row => <Option key={row.id} label={row.name} selected={row.id === unit?.id} onPress={() => setCashUnit(row.id)} />)}
           </ScrollView>}
-          {unit ? <CashDesk key={unit.id} businessId={id} unitId={unit.id} unitName={unit.name} revision={revision}
+          {unit ? <CashDesk member={member} key={unit.id} businessId={id} unitId={unit.id} unitName={unit.name} revision={revision}
             onSell={() => setSale({ unitId: unit.id })} onOrder={orderId => setOrder({ id: orderId })} />
             : units.data ? <Notice text="Cadastre uma unidade ativa para operar o caixa." /> : !units.error && <ActivityIndicator color={c.violet} />}
         </>}

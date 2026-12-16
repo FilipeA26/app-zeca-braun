@@ -50,8 +50,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { alive = false; sub.subscription.unsubscribe(); };
   }, [load]);
 
+  /** Entra com celular (conta comum) ou com e-mail (contas criadas pelo e-mail, como a de dono). */
   const signIn = async (phone: string, password: string) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email: loginEmail(phone), password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email: phone.includes('@') ? phone.trim().toLowerCase() : loginEmail(phone), password });
     if (error) throw new Error(error.message);
     await load(data.session);
   };

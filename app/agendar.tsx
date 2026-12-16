@@ -8,6 +8,7 @@ import { useAuth } from '@/src/components/AuthContext';
 import { useBooking } from '@/src/components/BookingContext';
 import { useBusiness } from '@/src/components/BusinessContext';
 import { CalendarSheet } from '@/src/components/CalendarSheet';
+import { useRestrictions } from '@/src/lib/customerServices';
 import { ServiceList } from '@/src/components/ServiceList';
 import { Avatar, Button, Choice, Notice, Page, Tap, c, dateLabel, durationLabel, maskPhone, priceLabel, timeLabel, ui, useStageScene, useSurface } from '@/src/components/ui';
 import { BOOKING_WINDOW_DAYS } from '@/src/data/hours';
@@ -96,7 +97,11 @@ function Booking() {
   const { business, units, barbers, switching } = useBusiness();
   const { ready: authReady, session, profile } = useAuth();
   const unit = units.find(item => item.id === draft.unitId) ?? units[0];
-  const team = barbers.filter(person => person.unitId === unit?.id);
+  const { off, retry } = useRestrictions(business.id);
+  const chosen = barbers.find(b => b.id === draft.barberId);
+  const blocked = chosen && off?.get(chosen.id);
+  const team = barbers.filter(person => person.unitId === unit?.id && off &&
+    services.every(service => !off.get(person.id)?.has(service.id)));
   const scene = useStageScene();
   const surface = useSurface();
   const [step, setStep] = useState(() => bundle ? passo === '3' ? 3 : passo === '2' ? 2 : 1 : 1);
@@ -117,7 +122,7 @@ function Booking() {
   const nextByPerson = useOccupied(unit?.id, today, BOOKING_WINDOW_DAYS + 1, draft.rescheduleId, step === 2);
   const dayBusy = useOccupied(unit?.id, date, 1, draft.rescheduleId, step >= 3);
   const slots = unit && bundle && team.length && dayBusy.data && !dayBusy.data.failed
-    ? getAvailableSlots({ unit, service: bundle, barberId: draft.barberId, date: atLocalTime(date, '12:00'), appointments: dayBusy.data.items, barbers, now })
+    ? getAvailableSlots({ unit, service: bundle, barberId: draft.barberId, date: atLocalTime(date, '12:00'), appointments: dayBusy.data.items, barbers: team, now })
     : [];
   const validSlot = slots.some(slot => slot.startsAt === draft.startsAt);
   const validServices = Boolean(bundle && services.length <= 10);
@@ -164,7 +169,14 @@ function Booking() {
         unitAddress: unit.address, barberName: barbers.find(person => person.id === appointment.barberId)?.name });
       setExit({ id: appointment.id, rescheduled: Boolean(draft.rescheduleId) });
     } catch (error) {
-      setSubmitError(errorMessage(error));
+      if (error instanceof Error && /STAFF_CANNOT_SERVICE|NO_STAFF_FOR_SERVICE/.test(error.message)) {
+        retry();
+        setStep(1);
+        update({ startsAt: '' });
+        setSubmitError(error.message.includes('NO_STAFF_FOR_SERVICE')
+          ? 'Ninguém faz essa combinação. Ajuste os serviços.'
+          : 'Esse profissional não faz todos os serviços. Troque de profissional ou ajuste a seleção.');
+      } else setSubmitError(errorMessage(error));
       haptic.warning();
       if (error instanceof Error && /SLOT_TAKEN|INVALID_TIME/.test(error.message)) {
         update({ startsAt: '' });
@@ -179,7 +191,7 @@ function Booking() {
 
   const names = services.length === 1 ? '1 serviço' : `${services.length} serviços`;
   const allowed = !switching && !busy && Boolean(unit) && (
-    step === 1 ? validServices
+    step === 1 ? validServices && !!off && !services.some(s => blocked?.has(s.id))
     : step === 2 ? validServices && team.length > 0 && professionalChosen && (!draft.barberId || team.some(person => person.id === draft.barberId))
     : validServices && validSlot && (step !== 4 || authReady));
   const nextLabel = step === 1 ? 'Continuar' : step === 2 ? 'Ver horários' : step === 3 ? 'Revisar agendamento'
@@ -220,11 +232,17 @@ function Booking() {
                 }} />)}</View>
             </View>}
             {services.length > 10 && <Notice text="Selecione até 10 serviços para o mesmo horário." />}
-            <ServiceList selected={draft.serviceIds} onToggle={toggleService} bleed={24} />
+            {chosen && <Button secondary label={`Trocar profissional · ${chosen.name}`} onPress={() => {
+              setProfessionalChosen(false);
+              update({ barberId: null, startsAt: '' });
+            }} />}
+            {services.some(s => blocked?.has(s.id)) && <Button secondary label="Remover serviços incompatíveis"
+              onPress={() => update({ serviceIds: draft.serviceIds.filter(id => !blocked?.has(id)), startsAt: '' })} />}
+            <ServiceList blocked={id => blocked?.has(id) && chosen ? `Não faz com ${chosen.name}` : undefined} selected={draft.serviceIds} onToggle={toggleService} bleed={24} />
           </>}
 
           {step === 2 && <>
-            {!team.length ? <Text style={ui.detail}>Sem profissionais disponíveis nesta unidade.</Text> : <>
+            {!team.length ? <Text style={ui.detail}>{off ? 'Ninguém nesta unidade faz todos os serviços escolhidos. Volte e ajuste a seleção.' : 'Consultando profissionais…'}</Text> : <>
               {nextByPerson.data?.failed && <>
                 <Notice text="Não foi possível consultar os próximos horários." />
                 <Button label="Tentar novamente" secondary onPress={nextByPerson.retry} />
@@ -232,7 +250,7 @@ function Booking() {
               {[{ id: null, name: 'Qualquer profissional', photo: undefined }, ...team].map(person => {
                 const selected = professionalChosen && draft.barberId === person.id;
                 const slot = bundle && nextByPerson.data && !nextByPerson.data.failed
-                  ? findNextFreeSlot({ unit, service: bundle, barberId: person.id, appointments: nextByPerson.data.items, barbers,
+                  ? findNextFreeSlot({ unit, service: bundle, barberId: person.id, appointments: nextByPerson.data.items, barbers: team,
                       now, days: BOOKING_WINDOW_DAYS + 1 })
                   : null;
                 const day = slot ? localDateKey(new Date(slot.startsAt)) : today;
@@ -321,6 +339,7 @@ function Booking() {
     </ScrollView>
 
     <View style={[s.footer, { backgroundColor: scene ? surface : c.bg }]}>
+      {off === null && <Button secondary label="Falha ao consultar serviços. Tentar novamente" onPress={retry} />}
       {!!submitError && <Notice text={submitError} />}
       <View style={s.total}>
         <Text style={ui.rowTitle}>{bundle ? `${names} · ${durationLabel(bundle.durationMin)}` : 'Selecione um serviço'}</Text>

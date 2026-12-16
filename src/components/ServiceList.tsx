@@ -12,7 +12,7 @@ const TOP_LABEL = { 1: 'Mais pedido', 2: '2º mais pedido', 3: '3º mais pedido'
 const label = (cat: string) => CATEGORY_LABEL[cat] ?? cat.charAt(0).toUpperCase() + cat.slice(1);
 
 /** Catálogo com filtro por categoria; cada linha entra ou sai da seleção (vários serviços num horário). */
-export function ServiceList({ selected, onToggle, bleed = 0 }: { selected: string[]; onToggle: (id: string) => void; bleed?: number }) {
+export function ServiceList({ selected, onToggle, blocked, bleed = 0 }: { selected: string[]; onToggle: (id: string) => void; blocked?: (id: string) => string | undefined; bleed?: number }) {
   const { services } = useBusiness();
   const [filter, setFilter] = useState<string>('todos');
   // As categorias vêm do próprio catálogo: cada estabelecimento tem as suas.
@@ -31,13 +31,15 @@ export function ServiceList({ selected, onToggle, bleed = 0 }: { selected: strin
     {/* key no filtro: a lista nova entra em sequência, a antiga sai sem cerimônia */}
     <View key={filter}>
       {items.map((service, index) => {
+        const reason = blocked?.(service.id);
         const on = selected.includes(service.id);
         return <Reveal key={service.id} index={index}>
-          <Tap accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} scaleTo={0.985}
+          <Tap disabled={!!reason} accessibilityHint={reason} accessibilityRole="checkbox" accessibilityState={{ checked: on, disabled: !!reason }} aria-checked={on} scaleTo={0.985}
             accessibilityLabel={`${service.name}, ${durationLabel(service.durationMin)}, ${priceLabel(service.price)}`}
-            onPress={() => { haptic.select(); onToggle(service.id); }} style={s.row}>
+            onPress={() => { haptic.select(); onToggle(service.id); }} style={[s.row, !!reason && { opacity: 0.65 }]}>
             <View style={{ flex: 1, gap: 3 }}>
               <Text style={[s.name, on && { color: c.violet }]}>{service.name}</Text>
+              {!!reason && <Text style={s.desc}>{reason}</Text>}
               {!!service.description && <Text style={s.desc} numberOfLines={2}>{service.description}</Text>}
               <Text style={s.meta}>{durationLabel(service.durationMin)}{service.top && filter === 'todos' ? <Text style={s.top}>{`  ·  ${TOP_LABEL[service.top]}`}</Text> : null}</Text>
             </View>

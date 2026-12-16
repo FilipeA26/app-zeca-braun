@@ -1,0 +1,19 @@
+-- v10 · migração `v10_servicos_troca`, aplicada em 16/12/2026 no projeto jgknsoykexicndmknfoi.
+-- Referência para o app. NÃO reaplicar. Contrato completo: docs/tarefas/v10-servicos-por-barbeiro.md.
+--
+-- staff_service_off(staff_id, service_id, business_id) PK(staff_id, service_id)
+--   linha = o barbeiro NÃO faz o serviço. Leitura pública; dono insere/apaga (serviço e barbeiro do mesmo negócio).
+-- can_do(p_staff uuid, p_service_ids uuid[]) → boolean
+-- book(...) mesma assinatura: STAFF_CANNOT_SERVICE (barbeiro escolhido) | NO_STAFF_FOR_SERVICE (ninguém faz)
+--   "qualquer profissional" só escolhe quem faz todos os serviços.
+-- change_requests(id, business_id, appointment_id, customer_id, service_ids, service_names, duration_min,
+--   price null = Consultar, note ≤ 200, status pending|approved|rejected|cancelled, decided_by, decided_at, created_at)
+--   um pending por agendamento; leitura: cliente os seus, membros os do negócio; escrita só por RPC; realtime.
+-- request_change(p_appointment, p_service_ids, p_note default null) → uuid
+--   LOGIN_REQUIRED, NOT_YOUR_APPOINTMENT, NOT_CHANGEABLE, INVALID_SERVICE, SAME_SERVICES, ALREADY_PENDING, STAFF_CANNOT_SERVICE
+-- cancel_change_request(p_id) → void        NOT_PENDING
+-- decide_change(p_id, p_approve) → {appointment, needsPrice:[{serviceId,name}]}
+--   NOT_PENDING, FORBIDDEN, NOT_CHANGEABLE, ORDER_CLOSED, STAFF_CANNOT_SERVICE, SLOT_TAKEN
+--   aprovar: troca serviços/duração/preço/fim; comanda aberta: remove itens de serviço que saíram e
+--   adiciona os que entraram (preço "Consultar" não entra: volta em needsPrice).
+-- Testado em transação desfeita (16/12): todos os caminhos acima deram o resultado esperado.

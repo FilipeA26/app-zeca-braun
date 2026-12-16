@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
 import { View, Text, Modal, StyleSheet, ActivityIndicator } from 'react-native';
+import { CustomerChange, latestChanges, type Change } from '@/src/components/CustomerChange';
+import { supabase } from '@/src/lib/supabase';
 import { Reveal } from '@/src/components/Reveal';
 import { haptic } from '@/src/lib/haptics';
 import { router, useFocusEffect } from 'expo-router';
@@ -29,6 +31,19 @@ function CustomerAgenda() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
+  const [changes, setChanges] = useState<Map<string, Change>>();
+  const [changeError, setChangeError] = useState(false);
+  const refresh = useCallback(() => setReload(v => v + 1), []);
+  const customer = session?.user.id;
+  useFocusEffect(useCallback(() => {
+    if (!customer) return;
+    const channel = supabase.channel('customer-changes-' + customer)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'change_requests',
+        filter: 'customer_id=eq.' + customer }, refresh)
+      .subscribe(status => { if (status === 'SUBSCRIBED') refresh(); });
+    return () => { void supabase.removeChannel(channel); };
+  }, [customer, refresh]));
+
   const [target, setTarget] = useState<Appointment | null>(null);
   const [cancelling, setCancelling] = useState(false);
 
@@ -38,6 +53,9 @@ function CustomerAgenda() {
     setReviews(undefined);
     setReviewsError(false);
     if (!session) { setItems([]); setLoading(false); return; }
+    latestChanges(session.user.id).then(result => {
+      if (active) { setChanges(result); setChangeError(false); }
+    }).catch(() => { if (active) setChangeError(true); });
     reviewedAppointments(session.user.id).then(result => { if (active) setReviews(result); })
       .catch(() => { if (active) setReviewsError(true); });
     setLoading(true);
@@ -65,7 +83,7 @@ function CustomerAgenda() {
   }
 
   const now = Date.now();
-  const next = items.filter(a => a.status === 'confirmed' && Date.parse(a.endsAt) >= now);
+  const next = items.filter(a => a.status === 'confirmed' && Date.parse(a.endsAt) > now);
   const past = items.filter(a => !next.includes(a)).slice().reverse();
 
   const row = (a: Appointment, i: number) => {
@@ -80,6 +98,9 @@ function CustomerAgenda() {
       <Text style={s.biz}>{a.businessName ?? 'Estabelecimento'}{a.unitName ? ` · ${a.unitName}` : ''}</Text>
       <Text style={ui.detail}>{names || 'Serviço'} · {priceLabel(a.price ?? null)}{a.barberName ? ` · com ${a.barberName}` : ''}</Text>
       <View style={s.statusRow}><View style={[s.dot, { backgroundColor: a.status === 'cancelled' || a.status === 'no_show' ? c.danger : upcoming ? c.violet : c.muted }]} /><Text style={s.status}>{STATUS[a.status]}</Text></View>
+      {upcoming && a.businessId && changes && !changeError &&
+        <CustomerChange key={changes.get(a.id)?.id + '-' + changes.get(a.id)?.status}
+          a={a} change={changes.get(a.id)} refresh={refresh} />}
       {upcoming
         ? <View style={s.links}>
             {!!a.businessSlug && <Link label="Remarcar" onPress={() => rebook(a, true)} />}
@@ -112,6 +133,8 @@ function CustomerAgenda() {
     {ready && (!loading || items.length > 0) && <>
       <Segmented variant="pill" value={tab} onChange={setTab} style={{ alignSelf: 'flex-start', marginBottom: 16 }}
         items={[{ id: 'next', label: `Próximos (${next.length})` }, { id: 'past', label: `Passados (${past.length})` }]} />
+      {tab === 'next' && changeError && next.length > 0 &&
+        <Button secondary label="Falha ao consultar pedidos. Tentar novamente" onPress={refresh} />}
       {tab === 'next' ? next.length ? next.map(row) : <>
         <Text style={ui.detail}>Nenhum horário marcado.</Text>
         <View style={{ marginTop: 16 }}><Button label="Buscar estabelecimentos" onPress={() => router.navigate('/buscar')} /></View>

@@ -15,6 +15,7 @@ import { api } from '@/src/lib/api';
 import { directionsUrl, instagramUrl, telUrl, whatsappUrl } from '@/src/lib/links';
 import { haptic } from '@/src/lib/haptics';
 import { useBooking } from '@/src/components/BookingContext';
+import { useRestrictions } from '@/src/lib/customerServices';
 import { ServiceList } from '@/src/components/ServiceList';
 import { ClubPlans, useClubCatalog } from '@/src/components/ClubPlans';
 import { Reviews } from '@/src/components/vitrine/Reviews';
@@ -103,6 +104,7 @@ function Showcase({ initialTab }: { initialTab?: Tab }) {
   const [now, setNow] = useState(new Date());
   const [upcoming, setUpcoming] = useState<Appointment | null>(null);
   const [nextFree, setNextFree] = useState<Slot | null | undefined>(undefined);
+  const { off, retry } = useRestrictions(business.id);
   const probe = bundle ?? DEFAULT_SERVICE ?? { id: 'none', name: 'Serviço', durationMin: 30, price: null };
   const heroH = Math.round(Math.min(560, Math.max(420, height * 0.62)));
 
@@ -149,14 +151,18 @@ function Showcase({ initialTab }: { initialTab?: Tab }) {
   useFocusEffect(useCallback(() => {
     let active = true;
     setNextFree(undefined);
+    if (!off) { if (off === null) setNextFree(null); return; }
+    const eligible = barbers.filter(b => b.unitId === unit.id &&
+      probe.id.split('+').every(id => !off.get(b.id)?.has(id)));
+    if (!eligible.length) { setNextFree(null); return; }
     const start = new Date();
     const from = atLocalTime(localDateKey(start), '00:00');
     const to = new Date(from.getTime() + 8 * 86400000);
     api.busy(unit.id, from.toISOString(), to.toISOString())
-      .then(appointments => { if (active) setNextFree(findNextFreeSlot({ unit, service: probe, barberId: null, appointments, barbers, now: start })); })
+      .then(appointments => { if (active) setNextFree(findNextFreeSlot({ unit, service: probe, barberId: null, appointments, barbers: eligible, now: start })); })
       .catch(() => { if (active) setNextFree(null); });
     return () => { active = false; };
-  }, [unit.id, probe.id, barbers]));
+  }, [unit.id, probe.id, barbers, off]));
 
   const status = openStatus(unit, now);
   const team = barbers.filter(b => b.unitId === unit.id);
@@ -280,7 +286,13 @@ function Showcase({ initialTab }: { initialTab?: Tab }) {
       <Animated.View key={`${tab}-${unit.id}`} entering={enterFade} style={s.panel}>
         {tab === 'servicos' && <ServiceList selected={draft.serviceIds} onToggle={toggleService} bleed={PAD} />}
         {tab === 'planos' && <ShowcasePlans key={business.id} businessId={business.id} />}
-        {tab === 'equipe' && <Team unit={unit} team={team} role={business.segment === 'barbearia' ? 'Barbeiro' : 'Profissional'} onBook={startBooking} />}
+        {tab === 'equipe' && (off ? <Team summary={id => {
+          const available = catalog.filter(service => !off.get(id)?.has(service.id));
+          return !available.length ? 'Nenhum serviço disponível' : available.length === catalog.length
+            ? 'Faz todos os serviços' : available.map(service => service.name).join(' · ');
+        }} unit={unit} team={team} role={business.segment === 'barbearia' ? 'Barbeiro' : 'Profissional'} onBook={startBooking} /> : off === null
+          ? <Button secondary label="Falha ao consultar serviços. Tentar novamente" onPress={retry} />
+          : <Text style={s.p}>Consultando serviços…</Text>)}
         {tab === 'avaliacoes' && <Reviews businessId={business.id} />}
         {tab === 'sobre' && <About unit={unit} units={units} business={business} now={now} onSwitch={setUnit} />}
       </Animated.View>
@@ -322,7 +334,7 @@ function ShowcasePlans({ businessId }: { businessId: string }) {
     onSelect={plan => router.navigate({ pathname: '/clube', params: { plano: plan.id, negocio: businessId, slug: business.slug } })} />;
 }
 
-function Team({ unit, team, role, onBook }: { unit: Unit; team: Barber[]; role: string; onBook: (barberId: string | null) => void }) {
+function Team({ unit, team, role, onBook, summary }: { summary: (id: string) => string; unit: Unit; team: Barber[]; role: string; onBook: (barberId: string | null) => void }) {
   if (!team.length) return <View>
     <Text style={s.p}>A equipe da unidade {unit.name} ainda não foi cadastrada no app. Agende com o primeiro profissional disponível.</Text>
     <Row title="Primeiro disponível" onPress={() => onBook(null)} right={<ArrowRight color={c.muted} size={18} />} />
@@ -334,6 +346,7 @@ function Team({ unit, team, role, onBook }: { unit: Unit; team: Barber[]; role: 
         <View style={{ flex: 1 }}>
           <Text style={s.rowTitle}>{b.name}</Text>
           <Text style={s.rowDetail}>{role} · {unit.name}</Text>
+          <Text style={s.rowDetail}>{summary(b.id)}</Text>
         </View>
         <Text style={s.link}>Agendar</Text>
       </Tap>

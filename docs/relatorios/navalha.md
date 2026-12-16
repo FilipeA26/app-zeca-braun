@@ -117,3 +117,26 @@ Negócio **Teste Painel**, ID `a6de6914-4653-45ab-a79d-839f69a9944f`, unidade **
 - Comanda avulsa #4 cancelada `32fae5c7-975b-4769-977c-8a5f605232ad`, item `ee76a5fc-2da4-46f4-aada-28fb6f83020e`. Sem movimentação de estoque ou pagamento.
 - O Striva Gestor não foi aberto. Os dados da Zeca Braun ficaram intactos.
 
+
+## 16/12/2026 · Navalha v10
+
+- Em app/painel.tsx e src/components/painel, integrei Staff, LiveAgenda, CashDesk e OrderDesk com DailyStaff e Changes. O dono marca serviços ativos e salva exceções em staff_service_off. Serviços novos ficam habilitados por padrão. Inserção e remoção são chamadas separadas, sem transação conjunta. Se houver erro, a tela recarrega os dados.
+- Produção por unidade e dia de fechamento em São Paulo. Cada comanda paga conta uma vez por profissional participante. O valor do item vai para seu responsável ou, se ausente, para o titular. Comissão usa o percentual congelado por item, gorjeta vai para o titular. Atendimentos usam a data de início e os estados confirmed e done. O filtro de equipe se aplica ao resumo na interface. As permissões do banco e o livro do Caixa permanecem como antes.
+- Pedidos pendentes ao vivo na grade e na comanda, decisão por decide_change, diferenças de tempo e preço, observação e lançamento manual de needsPrice. Mensagens em src/lib/operation.ts para os seis erros de decisão. Não alterei SQL.
+
+### Verificação
+
+- npx.cmd tsc --noEmit saiu com código 0 e saída vazia. Metro compartilhado em 8081, portal Navalha v10. Inspecionei docs/capturas/v10/navalha-{equipe-390,agenda-1440,troca-390,caixa-390,equipe-caixa-390}.png.
+- Teste Dono usou Nenhum e marcou só Corte para Teste Profissional Navalha. O pedido com Barba retornou STAFF_CANNOT_SERVICE. Todos restaurou a configuração. A leitura final confirmou zero exceções para esse profissional.
+- Teste Cliente Navalha criou pelo RPC do app a reserva de 17h e os dois pedidos. O selo apareceu sem recarga. Recusei o primeiro e autorizei o segundo pelo painel. O fim passou de 17h30 para 18h. Lancei R$ 20 para Barba a consultar e R$ 4 de gorjeta. Preparei método, caixa, atribuição do corte e pagamento pelo Supabase autenticado como dono. Finalizei pelo painel.
+- Caixa mostrou a #6 uma vez por participante, R$ 40 para Teste e R$ 20 do item sem responsável para o titular Navalha, com 1 atendimento e R$ 4 de gorjeta. A lista abriu o recibo de R$ 64. A conta de equipe viu só a própria linha em Agenda e Caixa, com zeros no dia anterior. Percentuais reais do teste eram zero. Teste Node isolado de production com assert passou para dois itens do mesmo colaborador, quantidade 2, fallback, gorjeta, linha vazia e comissões de R$ 10 e R$ 4,50.
+- Não executei Android, cancelamento simultâneo do pedido nem todos os erros da decisão no web.
+
+### Registros para limpeza pelo Orquestrador
+
+Somente Teste Painel a6de6914-4653-45ab-a79d-839f69a9944f, unidade 62b93dba-5ca5-4580-b149-d079bc7b1ea8. Nenhuma escrita na Zeca Braun.
+
+- Exceção temporária 121d4eb4-9bf9-4f7a-81b9-5419ebb61360 / 20d9585b-5bc4-4572-b8cd-270746c729a1 removida.
+- Agendamento d487c1ad-0430-4e84-94c9-d83af9255d9d finalizado. Pedido db9846d1-2215-42c5-ab80-24b04fd086a4 recusado, 5eb9efd2-6ac2-41a2-afbd-19517a664e6f aprovado.
+- Comanda #6 paga 0ac7b268-9b24-42dd-88b0-b0d4ae2c72e6, itens 07972454-55d0-4d10-b235-7267d23b0129 e 276c99dc-6083-4de8-854b-69a50ffc5ab2. Pagamento simulado 4209736b-67a0-4a98-8af1-c61607cf944f.
+- Método QA Navalha v10 ba95ea09-fbf4-4bdc-89bc-4ec80f7fefbf desativado, caixa ecf5e399-08c2-44a8-871f-b91263908842 fechado com abertura e contagem zero. Registros mantidos para limpeza.
